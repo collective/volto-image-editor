@@ -1,0 +1,16 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:plone="http://namespaces.plone.org/plone"
+    i18n_domain="collective.imageeditor"
+    >
+
+  <plone:behavior
+      name="collective.imageeditor.design"
+      title="Image design"
+      description="The layers of an image, so the image editor can edit it again."
+      factory=".design.ImageDesign"
+      provides=".design.IImageDesign"
+      for="plone.dexterity.interfaces.IDexterityContent"
+      />
+
+</configure>

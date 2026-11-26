@@ -1,0 +1,21 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:browser="http://namespaces.zope.org/browser"
+    >
+
+  <!-- The REST API control panel, edited by Volto. -->
+  <adapter
+      factory=".controlpanel.ImageEditorControlPanel"
+      name="image-editor"
+      />
+
+  <!-- The Classic UI control panel. -->
+  <browser:page
+      name="image-editor-controlpanel"
+      for="plone.base.interfaces.IPloneSiteRoot"
+      class=".controlpanel.ImageEditorControlPanelView"
+      permission="cmf.ManagePortal"
+      layer="collective.imageeditor.interfaces.IBrowserLayer"
+      />
+
+</configure>

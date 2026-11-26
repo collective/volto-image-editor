@@ -1,0 +1,8 @@
+<configure xmlns="http://namespaces.zope.org/zope">
+
+  <utility
+      name="collective.imageeditor.ExportFormats"
+      component=".export_formats.export_formats"
+      />
+
+</configure>
