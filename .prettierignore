@@ -1,3 +1,6 @@
 .storybook
 CHANGELOG.md
 README.md
+
+# Formatted with Aurora's Prettier, in an Aurora workspace.
+packages/aurora-image-editor

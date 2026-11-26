@@ -1,0 +1,77 @@
+{
+  "name": "@plone-collective/aurora-image-editor",
+  "version": "1.0.0-alpha.0",
+  "description": "A layered, accessible image editor for Plone Aurora: images, text and shapes on a canvas, in the image fields of your content.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.ts",
+  "keywords": [
+    "aurora",
+    "plone",
+    "image-editor",
+    "react"
+  ],
+  "author": {
+    "name": "Simples Consultoria",
+    "url": "https://simplesconsultoria.com.br/"
+  },
+  "homepage": "https://github.com/collective/volto-image-editor#readme",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:collective/volto-image-editor",
+    "directory": "packages/aurora-image-editor"
+  },
+  "bugs": {
+    "url": "https://github.com/collective/volto-image-editor/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "index.ts",
+    "vite.extend.ts",
+    "client",
+    "components",
+    "config",
+    "helpers",
+    "locales",
+    "routes",
+    "styles",
+    "!**/*.test.ts",
+    "!**/*.test.tsx",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "vitest",
+    "check:ts": "tsc --project tsconfig.check.json"
+  },
+  "dependencies": {
+    "@plone-collective/image-editor-core": "^2.0.0-alpha.0"
+  },
+  "peerDependencies": {
+    "@plone/aurora": ">=1.0.0-alpha.24",
+    "@plone/client": ">=2.0.0-alpha.11",
+    "@plone/cmsui": ">=1.0.0-alpha.17",
+    "@plone/helpers": ">=2.0.0-alpha.12",
+    "@plone/quanta": ">=1.0.0-alpha.5",
+    "@plone/registry": ">=4.0.0-alpha.8",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-i18next": ">=15.4.1",
+    "react-router": ">=8.5.0"
+  },
+  "devDependencies": {
+    "@plone/types": ">=3.0.0-alpha.10",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "i18next": "catalog:",
+    "jsdom": "^28.1.0",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

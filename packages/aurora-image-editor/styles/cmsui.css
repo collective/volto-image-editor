@@ -1,0 +1,25 @@
+/* The image editor's additions to the CMS UI forms. The editor itself
+   brings its own styles when it opens. */
+.image-editor-file-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.image-editor-file-widget__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.image-editor-design-widget {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin-block: 0.5rem;
+}
+
+.image-editor-design-widget__count {
+  margin: 0;
+  font-size: 0.875rem;
+}
