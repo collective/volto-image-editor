@@ -1,0 +1,1 @@
+Added the Plone ColorPicker integration, visible layer reorder arrows and drag-and-drop, magic-wand and brush alpha-mask tools, animated GIF support, expanded Storybook stories, and Sphinx documentation. @Humanaice

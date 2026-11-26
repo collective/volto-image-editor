@@ -1,23 +1,19 @@
 import {
-  TOOLS,
-  allowBackendImages,
-  cancelButton,
   createImage,
+  editor,
+  layers,
   openAddImageForm,
   openEditor,
   previewImage,
   saveContent,
   saveEditor,
+  selectLayer,
   storedImage,
-  tool,
   uploadImage,
 } from './editor';
 import { pngFile } from './images';
 import { login } from './login';
 import { expect, test } from './test';
-
-// The default `aspectRatio` in the add-on settings.
-const DEFAULT_RATIO = 16 / 9;
 
 test.describe('Image editor', () => {
   test.beforeEach(async ({ page }) => {
@@ -28,7 +24,9 @@ test.describe('Image editor', () => {
     page,
   }) => {
     await openAddImageForm(page);
-    await expect(page.locator('.image-widget-cropper')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Edit image' })).toHaveCount(
+      0,
+    );
 
     await uploadImage(page, pngFile(400, 300));
     await expect(
@@ -36,98 +34,103 @@ test.describe('Image editor', () => {
     ).toBeVisible();
   });
 
-  test('The editor shows the image and its tools', async ({ page }) => {
+  test('The editor is a dialog with its tools and the image as a layer', async ({
+    page,
+  }) => {
     await openAddImageForm(page);
-    await uploadImage(page, pngFile(400, 300));
-    await openEditor(page);
+    await uploadImage(page, pngFile(400, 300, 'photo.png'));
+    const dialog = await openEditor(page);
 
-    await expect(page.locator('.image-editor')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'photo.png' })).toBeVisible();
     await expect(
-      page.locator('.image-editor-navigation__buttons button'),
-    ).toHaveCount(TOOLS.length);
-    await expect(
-      page.locator('.image-editor-navigation__action-buttons button'),
-    ).toHaveCount(2);
-    await expect(tool(page, 'crop')).toHaveClass(/image-editor-button--active/);
-    await expect(tool(page, 'reset-rotation')).toBeDisabled();
-  });
-
-  test('The settings open and close', async ({ page }) => {
-    await openAddImageForm(page);
-    await uploadImage(page, pngFile(400, 300));
-    await openEditor(page);
-
-    await page.locator('.image-editor-settings-modal__toggle').click();
-    const overlay = page.locator('.image-editor-settings-modal__overlay');
-    await expect(overlay).toBeVisible();
-    await expect(
-      overlay.getByRole('heading', { name: 'Editor Settings' }),
+      dialog.getByRole('toolbar', { name: 'Editor tools' }),
     ).toBeVisible();
-
-    await page.locator('.image-editor-settings-modal__close').click();
-    await expect(overlay).toHaveCount(0);
+    await expect(layers(page).getByRole('listitem')).toHaveCount(1);
+    await expect(dialog.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    // Nothing selected: the canvas's properties.
+    await expect(dialog.getByRole('heading', { name: 'Canvas' })).toBeVisible();
+    await expect(dialog.getByLabel('Width')).toHaveValue('400');
   });
 
-  for (const mode of ['saturation', 'brightness', 'contrast', 'hue'] as const) {
-    test(`The ${mode} mode shows its slider`, async ({ page }) => {
-      await openAddImageForm(page);
-      await uploadImage(page, pngFile(400, 300));
-      await openEditor(page);
-      await expect(page.locator('.image-editor__slider')).toHaveCount(0);
-
-      await tool(page, mode).click();
-      await expect(tool(page, mode)).toHaveClass(/image-editor-button--active/);
-      await expect(tool(page, 'crop')).not.toHaveClass(
-        /image-editor-button--active/,
-      );
-      const slider = page.locator('.image-editor__slider .react-aria-Slider');
-      await expect(slider).toBeVisible();
-      await expect(slider.locator('.react-aria-Label')).toHaveText(
-        mode.charAt(0).toUpperCase() + mode.slice(1),
-      );
-    });
-  }
-
-  test('An adjustment can be reset', async ({ page }) => {
+  test('Text and shapes are added as layers and saved in the image', async ({
+    page,
+  }) => {
     await openAddImageForm(page);
     await uploadImage(page, pngFile(400, 300));
-    await openEditor(page);
-    const reset = page.locator('.image-editor__reset-button');
-    await expect(reset).toHaveClass(/image-editor__reset-button--hidden/);
+    const before = await previewImage(page);
+    const dialog = await openEditor(page);
 
-    await tool(page, 'brightness').click();
-    const thumb = page.locator('.image-editor__slider input[type="range"]');
-    await thumb.focus();
-    for (let step = 0; step < 5; step++) {
-      await thumb.press('ArrowRight');
-    }
-    await expect(page.locator('.image-editor__slider output')).toHaveText('5');
-    await expect(reset).not.toHaveClass(/image-editor__reset-button--hidden/);
+    await dialog.getByRole('button', { name: 'Add text' }).click();
+    await dialog.getByLabel('Content').fill('Hello Plone');
+    await dialog.getByRole('button', { name: 'Add a shape' }).click();
+    await dialog.getByRole('menuitem', { name: 'Star' }).click();
+    await expect(layers(page).getByRole('listitem')).toHaveCount(3);
+    await expect(layers(page).getByRole('listitem').first()).toContainText(
+      'Star',
+    );
+    await saveEditor(page);
 
-    await reset.click();
-    await expect(reset).toHaveClass(/image-editor__reset-button--hidden/);
-    await expect(tool(page, 'crop')).toHaveClass(/image-editor-button--active/);
-    await expect(page.locator('.image-editor__slider')).toHaveCount(0);
+    const after = await previewImage(page);
+    expect(after.src).not.toBe(before.src);
+    expect([after.width, after.height]).toEqual([400, 300]);
   });
 
-  test('Rotating and flipping can be reset', async ({ page }) => {
+  test('A crop made with the keyboard changes the saved image', async ({
+    page,
+    request,
+  }) => {
+    await createImage(request, 'to-crop', 400, 200);
+    await page.goto('/to-crop/edit');
+    const dialog = await openEditor(page);
+
+    await selectLayer(page, 'Image');
+    await dialog.getByRole('button', { name: 'Crop' }).click();
+    const frame = dialog.getByRole('application', { name: 'Crop frame' });
+    await expect(frame).toBeFocused();
+    await dialog.getByText('1:1', { exact: true }).click();
+    await frame.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByLabel('Width')).toHaveValue('200');
+
+    await saveEditor(page);
+    const path = await saveContent(page);
+    const image = await storedImage(request, path);
+    expect([image.width, image.height]).toEqual([200, 200]);
+  });
+
+  test('Layers move with the keyboard and the move can be undone', async ({
+    page,
+  }) => {
     await openAddImageForm(page);
     await uploadImage(page, pngFile(400, 300));
-    await openEditor(page);
-    const resetRotation = tool(page, 'reset-rotation');
-    await expect(resetRotation).toBeDisabled();
+    const dialog = await openEditor(page);
 
-    for (const action of [
-      'rotate-left',
-      'rotate-right',
-      'flip-horizontal',
-      'flip-vertical',
-    ] as const) {
-      await tool(page, action).click();
-      await expect(resetRotation).toBeEnabled();
-      await resetRotation.click();
-      await expect(resetRotation).toBeDisabled();
-    }
+    await dialog.getByRole('button', { name: 'Add a shape' }).click();
+    await dialog.getByRole('menuitem', { name: 'Rectangle' }).click();
+    const x = Number(
+      await dialog.getByLabel('X', { exact: true }).inputValue(),
+    );
+    await dialog
+      .getByRole('toolbar', { name: 'Editor tools' })
+      .getByRole('button', { name: 'Undo' })
+      .focus();
+    await page.keyboard.press('Shift+ArrowRight');
+    await expect(dialog.getByLabel('X', { exact: true })).toHaveValue(
+      String(x + 10),
+    );
+    await page.keyboard.press('Control+z');
+    await expect(dialog.getByLabel('X', { exact: true })).toHaveValue(
+      String(x),
+    );
+
+    // Alt with an arrow moves the selected layer in the stack.
+    await layers(page)
+      .getByRole('button', { name: /^Rectangle/ })
+      .focus();
+    await page.keyboard.press('Alt+ArrowDown');
+    await expect(layers(page).getByRole('listitem').first()).toContainText(
+      'Image',
+    );
   });
 
   test('Cancel closes the editor and keeps the image', async ({ page }) => {
@@ -136,72 +139,61 @@ test.describe('Image editor', () => {
     const before = await previewImage(page);
     await openEditor(page);
 
-    await tool(page, 'rotate-right').click();
-    await cancelButton(page).click();
-    await expect(page.locator('.image-cropper-modal')).toBeHidden();
-    expect(await previewImage(page)).toEqual(before);
+    await page.keyboard.press('Escape');
+    await expect(editor(page)).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Edit image' }),
+    ).toBeFocused();
+
+    await openEditor(page);
+    await editor(page).getByRole('button', { name: 'Add text' }).click();
+    page.once('dialog', (question) => question.accept());
+    await editor(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(editor(page)).toHaveCount(0);
+    expect((await previewImage(page)).src).toBe(before.src);
   });
 
-  test('Saving replaces the image with the crop', async ({ page, request }) => {
+  test('Text takes the color chosen in the color picker', async ({ page }) => {
     await openAddImageForm(page);
-    await uploadImage(page, pngFile(600, 600));
-    const before = await previewImage(page);
-    await openEditor(page);
-    await saveEditor(page);
+    await uploadImage(page, pngFile(400, 300));
+    const dialog = await openEditor(page);
 
-    // The default stencil crops to 16:9.
-    await expect
-      .poll(async () => (await previewImage(page)).src)
-      .not.toBe(before.src);
-    const after = await previewImage(page);
-    expect(after.width / after.height).toBeCloseTo(DEFAULT_RATIO, 1);
-
-    // And that is the image stored with the content.
-    const path = await saveContent(page);
-    const stored = await storedImage(request, path);
-    expect(stored.width).toBe(after.width);
-    expect(stored.height).toBe(after.height);
+    await dialog.getByRole('button', { name: 'Add text' }).click();
+    await dialog.getByRole('button', { name: /^Color: #/ }).click();
+    // Plone's color picker opens inside the editor's dialog.
+    const popover = dialog.locator('.ie-plone-color-popover');
+    await expect(popover).toBeVisible();
+    const hex = popover.getByRole('textbox', { name: 'Hex' });
+    await hex.fill('#b3261e');
+    await hex.press('Enter');
+    await expect(dialog.locator('.ie-layer-text svg text').first()).toHaveCSS(
+      'fill',
+      'rgb(179, 38, 30)',
+    );
+    await expect(
+      dialog.getByRole('button', { name: 'Color: #b3261e' }),
+    ).toBeVisible();
   });
 
-  test('The aspect ratio can be changed in the settings', async ({ page }) => {
+  test('Layers move up and down with their arrow buttons', async ({ page }) => {
     await openAddImageForm(page);
-    await uploadImage(page, pngFile(800, 400));
-    const before = await previewImage(page);
-    await openEditor(page);
+    await uploadImage(page, pngFile(400, 300));
+    const dialog = await openEditor(page);
 
-    await page.locator('.image-editor-settings-modal__toggle').click();
-    const square = page
-      .locator('.image-editor-settings-modal__icon-option')
-      .filter({ hasText: /^1:1$/ });
-    await square.click();
-    await expect(square).toHaveClass(/active/);
-    await page.locator('.image-editor-settings-modal__close').click();
-    await saveEditor(page);
-
-    await expect
-      .poll(async () => (await previewImage(page)).src)
-      .not.toBe(before.src);
-    const after = await previewImage(page);
-    expect(after.width / after.height).toBeCloseTo(1, 1);
-  });
-
-  test('An existing image can be edited', async ({ page, request }) => {
-    await createImage(request, 'picture', 900, 600);
-    await allowBackendImages(page);
-    await page.goto('/picture/edit');
-    await expect(page.locator('#toolbar-save')).toBeVisible();
-
-    await openEditor(page);
-    await saveEditor(page);
-    await expect
-      .poll(async () => {
-        const { width, height } = await previewImage(page);
-        return width / height;
-      })
-      .toBeCloseTo(DEFAULT_RATIO, 1);
-
-    await saveContent(page);
-    const stored = await storedImage(request, '/picture');
-    expect(stored.width / stored.height).toBeCloseTo(DEFAULT_RATIO, 1);
+    await dialog.getByRole('button', { name: 'Add text' }).click();
+    const rows = layers(page).getByRole('listitem');
+    await expect(rows.first()).toContainText('Your text');
+    await expect(
+      layers(page).getByRole('button', { name: 'Move Your text up' }),
+    ).toBeDisabled();
+    await layers(page)
+      .getByRole('button', { name: 'Move Your text down' })
+      .click();
+    await expect(rows.first()).not.toContainText('Your text');
+    await expect(rows.last()).toContainText('Your text');
+    await layers(page)
+      .getByRole('button', { name: 'Move Your text up' })
+      .click();
+    await expect(rows.first()).toContainText('Your text');
   });
 });

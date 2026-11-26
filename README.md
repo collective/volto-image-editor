@@ -1,6 +1,6 @@
 # Volto Image Editor (@plone-collective/volto-image-editor)
 
-An image editor, based on [React Advanced Image Cropper](https://www.npmjs.com/package/react-advanced-cropper), to be used with Plone and Volto.
+A layered, accessible image editor for Plone: images, text and shapes on a canvas, right in the image fields of your content.
 
 [![npm](https://img.shields.io/npm/v/@plone-collective/volto-image-editor)](https://www.npmjs.com/package/@plone-collective/volto-image-editor)
 [![](https://img.shields.io/badge/-Storybook-ff4785?logo=Storybook&logoColor=white&style=flat-square)](https://collective.github.io/volto-image-editor/)
@@ -8,27 +8,52 @@ An image editor, based on [React Advanced Image Cropper](https://www.npmjs.com/p
 
 ## ✨ Features
 
-![Demo](https://raw.githubusercontent.com/collective/volto-image-editor/refs/heads/main/docs/docs/_static/volto-image-editor.gif)
+Next to the image of a content item, **Edit image** opens the editor over the page. In it, editors can:
 
+- add **layers**: pictures from their computer (choose, drop or paste them) or from the site, **text**, and **shapes** (rectangle, ellipse, triangle, arrow, line, star);
+- **move, resize and rotate** a layer on the canvas, with snapping guides, or type its exact position, size and angle;
+- **crop** a picture, freely or to a ratio (1:1, 4:3, 16:9…), flip it, turn it, round its corners or cut it as a circle;
+- **adjust** a picture's brightness, contrast, saturation, hue and blur;
+- **erase or restore backgrounds** interactively with the **magic wand** (by color tolerance) and **brush/eraser** (circle or square), stored non-destructively in `alphaMask`;
+- style text: font, size, line height, bold, italic, underline, strikethrough, alignment, color and highlight using Plone's `@plone/components` color picker;
+- set the canvas size (with presets such as Square, Story or Open Graph), its color, or make it transparent;
+- order layers (with visible up/down arrows, drag-and-drop, or `Alt+Arrow`), hide, lock, duplicate and delete layers; **undo and redo** every change;
+- save as PNG, JPEG, WebP or **animated GIF** (preserving multi-frame animation, delays and transparency), in the format of the original by default;
+- with the [`collective.imageeditor`](backend/README.md) backend add-on: **edit the layers again** later (including `alphaMask`), **remove the background** automatically with AI (`rembg`, enabled by default when installed), and set the editor up from a **control panel**.
 
-This add-on modifies Volto's File widget, providing an image editor with the following actions:
+### ♿ Accessibility
 
-- Crops the image. Supports many aspect ratios
-- Rotates the image in 90-degree increments
-- Flips the image horizontally or vertically
-- Adjusts the image saturation
-- Adjusts the image brightness
-- Adjusts the image contrast
-- Adjusts the image hue
+The editor is built to be used without a mouse and with a screen reader:
 
+- it is a native modal dialog: the focus stays in it, Escape closes it, and the focus goes back to the button that opened it;
+- the layers list is the keyboard way to select a layer; the arrow keys move the selected layer (Shift for bigger steps), Alt with an arrow moves it in the stack, Delete removes it, Control+Z and Control+Shift+Z undo and redo;
+- the crop frame moves with the arrow keys and resizes with Alt and an arrow; Enter applies the crop, Escape cancels it;
+- every control has a visible label, every icon button a name and a tooltip, and every action is announced in a live region;
+- it follows `prefers-reduced-motion` and forced colors, and works at phone width;
+- it has no axe-core violations (WCAG 2.2 AA and best practices) in its main states.
 
+### 🪶 Small
+
+The editor has no runtime dependencies besides React: no cropper, canvas or icon library. Volto loads it in its own chunk only when an editor clicks **Edit image**, so the pages of your site do not grow. In a production build of Volto 19, that chunk is about 24 kB of JavaScript and 3 kB of CSS (gzipped).
+
+## 🧩 How it is made
+
+This repository holds four packages:
+
+| Package | What it is |
+| --- | --- |
+| [`@plone-collective/image-editor-core`](packages/image-editor-core) | The editor itself: React, plain CSS, its own translations. It knows nothing of Volto or Aurora. |
+| [`@plone-collective/volto-image-editor`](packages/volto-image-editor) | The Volto add-on: the file widget with the editor, and the settings and services of the site. |
+| [`@plone-collective/aurora-image-editor`](packages/aurora-image-editor) | The add-on for [Aurora](https://github.com/plone/aurora), Plone's next frontend. |
+| [`collective.imageeditor`](backend) | The Plone backend add-on: keeps the layers, removes backgrounds, and has the control panel. |
+
+The frontend add-ons work without the backend add-on: the editor then saves the flattened image only.
 
 ## 🚀 Installation
 
-> **Note:** This add-on requires Volto 18 or newer. Follow your project's official workflow for dependency management.
+> **Note:** This add-on requires Volto 18 or newer.
 
-
-To install this add-on, edit the `package.json` of your policy package (usually located in `packages/<policy-package>/package.json`):
+In the `package.json` of your policy package (usually `packages/<policy-package>/package.json`):
 
 ```json
 "addons": [
@@ -39,251 +64,135 @@ To install this add-on, edit the `package.json` of your policy package (usually 
 }
 ```
 
-After editing, follow your project's standard process to update dependencies and rebuild.
+Then, to keep the layers and offer background removal, install the backend add-on in your Plone backend and activate it in the site's add-ons control panel:
 
-## ⚙️ Configure Default Settings
-
-This add-on allows you to customize the image editor's behavior by modifying default settings. All settings are optional and can be configured in your Volto project's add-on configuration.
-
-### Available Settings
-
-The following table describes all available settings for the image editor:
-
-| Setting | Description | Type | Default Value |
-|---------|-------------|------|----------------|
-| aspectRatio | The aspect ratio constraint for cropping (width:height format) | `string` | `'16:9'` |
-| imageRestriction | How the image should be restricted within the crop area | `string` | `'fit-area'` |
-| stencilType | The shape of the crop stencil/box | `string` | `'rectangle'` |
-| minWidth | Minimum width for the crop area in pixels | `number` | `50` |
-| minHeight | Minimum height for the crop area in pixels | `number` | `50` |
-| maxCropWidth | Maximum width for the crop area in pixels | `undefined \| number` | `undefined` |
-| maxCropHeight | Maximum height for the crop area in pixels | `undefined \| number` | `undefined` |
-| scalable | Whether the image can be scaled/zoomed | `boolean` | `true` |
-| stencilGrid | Whether to display a grid overlay on the crop stencil | `boolean` | `true` |
-| minScale | Minimum scale factor for zooming | `number` | `0.1` |
-| maxScale | Maximum scale factor for zooming | `number` | `3` |
-
-### Configuration Examples
-
-#### Single Setting Modification
-
-To modify a single setting, update `config.settings.imageEditor` in your add-on's configuration file:
-
-```typescript
-import type { ConfigType } from '@plone/registry';
-
-function applyConfig(config: ConfigType) {
-  // Modify the default aspect ratio to 1:1
-  config.settings.imageEditor.aspectRatio = '1:1';
-
-  return config;
-}
-
-export default applyConfig;
+```shell
+pip install collective.imageeditor
+# with background removal (it downloads a model of about 170 MB on first use):
+pip install "collective.imageeditor[rembg]"
 ```
 
-#### Multiple Settings Modification
+See the [backend's README](backend/README.md) for its settings and services.
 
-If you need to modify multiple settings, we recommend using the `ImageSettings` type definition for type safety and better code documentation:
+## ⚙️ Configuration
+
+Site administrators set the editor up in **Site Setup → Image editor**, with the backend add-on: canvas presets, fonts, the output format and quality, the largest canvas, and whether background removal is on.
+
+Developers can change the editor's defaults in `config.settings.imageEditor`. The site's control panel has the last word on the settings it covers.
 
 ```typescript
 import type { ConfigType } from '@plone/registry';
-import type { ImageSettings } from '@plone-collective/volto-image-editor/types/ImageSettings';
 
 function applyConfig(config: ConfigType) {
-  // Define your custom image editor settings
-  const imageEditorSettings: ImageSettings = {
-    aspectRatio: '1:1',
-    imageRestriction: 'fit-area',
-    stencilType: 'rectangle',
-    minWidth: 100,
-    minHeight: 100,
-    maxCropWidth: undefined,
-    maxCropHeight: undefined,
-    scalable: true,
-    stencilGrid: true,
-    minScale: 0.1,
-    maxScale: 3,
+  config.settings.imageEditor = {
+    ...config.settings.imageEditor,
+    // Turn tools off.
+    tools: { shapes: false, backgroundRemoval: false },
+    // Offer these sizes for a new canvas.
+    canvasPresets: [
+      { label: 'Banner', width: 1600, height: 400 },
+      { label: 'Card', width: 800, height: 600 },
+    ],
+    // Fonts the site loads.
+    fonts: ['"Open Sans", sans-serif', 'Georgia, serif'],
+    exportFormat: 'image/webp',
+    exportQuality: 85,
   };
-
-  // Apply the custom settings
-  config.settings.imageEditor = imageEditorSettings;
-
   return config;
 }
-
-export default applyConfig;
 ```
 
-## 🧪 Test Installation
+| Setting | Description | Default |
+| --- | --- | --- |
+| `tools` | Turn off any of `images`, `text`, `shapes`, `crop`, `filters`, `backgroundRemoval`. | all on |
+| `canvasPresets` | Sizes offered for the canvas: `{ label, width, height }`. | Square, Landscape 16:9, Portrait 4:5, Story 9:16, Banner, Open Graph |
+| `fonts` | CSS `font-family` values offered for text. | five system fonts |
+| `colors` | Palette swatches offered first in color pickers. | 14 Plone/Volto colors |
+| `exportFormat` | `auto` (the format of the original), `image/png`, `image/jpeg`, `image/webp` or `image/gif`. | `auto` |
+| `exportQuality` | Quality of JPEG and WebP, from 1 to 100. | `92` |
+| `maxCanvasSize` | Longest side, in pixels, of the canvas and of an added picture. | `4096` |
+| `zoomSteps` | The zoom levels of the zoom buttons. | 10% to 400% |
+| `nudge`, `bigNudge` | Pixels an arrow key moves a layer, without and with Shift. | `1`, `10` |
+| `snapTolerance` | Screen pixels within which a moved layer snaps to a guide. | `6` |
 
-Visit http://localhost:3000/ in a browser, log in, and verify that the image editor features are available in the File widget.
+### Theming
 
-## 🌍 Internationalization (i18n)
+The editor's colors and sizes are CSS custom properties on `.ie-editor`, such as `--ie-accent`, `--ie-bg`, `--ie-panel-bg`, `--ie-border`, `--ie-text` and `--ie-side-width`. Override them in your theme:
 
-All UI strings in this add-on are translatable. Use the provided `make i18n` command to extract and sync translation messages.
+```css
+.ie-editor {
+  --ie-accent: #8a1538;
+  --ie-accent-soft: #f6e8ec;
+  --ie-accent-strong: #6d102c;
+}
+```
+
+## ⬆️ Upgrading from 1.x
+
+- The cropper is replaced by the layered editor, and `react-advanced-cropper` is no longer a dependency.
+- The settings of the old cropper in `config.settings.imageEditor` (`aspectRatio`, `imageRestriction`, `stencilType`, `minWidth`, `minHeight`, `maxCropWidth`, `maxCropHeight`, `scalable`, `stencilGrid`, `minScale`, `maxScale`) are gone. Crop ratios are chosen in the editor; see [Configuration](#️-configuration) for the new settings.
+- The file widget is registered as before (`widget.file`, `type.object`), and now also for the `File` and `Image` field factories.
+- Customizations (shadows) of the old editor's components must be removed.
+
+## 🌐 Aurora
+
+[`@plone-collective/aurora-image-editor`](packages/aurora-image-editor) brings the same editor to Aurora. The editor is the same code: only the glue to each frontend differs, so both stay in step. See its README to install it.
 
 ## 🛠️ Development
 
-
-Development for this add-on uses pnpm workspaces, the latest `mrs-developer`, and Volto core improvements. It is compatible only with pnpm and Volto 18.
-
+Development uses pnpm workspaces and `mrs-developer`, with Volto 19.
 
 ### 📋 Prerequisites
 
--   An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
--   [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm)
--   [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 22
--   [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make)
--   [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
--   [Docker](https://docs.docker.com/get-started/get-docker/) (optional)
-
+- An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
+- [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm), [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 22 or newer
+- [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make), [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
+- [uv](https://docs.astral.sh/uv/), for the backend
+- [Docker](https://docs.docker.com/get-started/get-docker/), for the acceptance backend (optional)
 
 ### 📦 Installation
 
-1.  Clone this repository, then change your working directory.
-
-    ```shell
-    git clone git@github.com:collective/volto-image-editor.git
-    cd volto-image-editor
-    ```
-
-2.  Install this code base.
-
-    ```shell
-    make install
-    ```
-
-
-### 🧰 Make Convenience Commands
-
-Run `make help` to list the available commands.
-
-```text
-help                             Show this help
-install                          Installs the add-on in a development environment
-start                            Starts Volto, allowing reloading of the add-on during development
-build                            Build a production bundle for distribution of the project with the add-on
-i18n                             Sync i18n
-ci-i18n                          Check if i18n is not synced
-format                           Format codebase
-lint                             Lint, or catch and remove problems, in code base
-release                          Release the add-on on npmjs.org
-release-dry-run                  Dry-run the release of the add-on on npmjs.org
-test                             Run unit tests
-ci-test                          Run unit tests in CI
-backend-docker-start             Starts a Docker-based backend for development
-storybook-start                  Start Storybook server on port 6006
-storybook-build                  Build Storybook
-acceptance-frontend-dev-start    Start acceptance frontend in development mode
-acceptance-frontend-prod-start   Start acceptance frontend in production mode
-acceptance-backend-start         Start backend acceptance server
-ci-acceptance-backend-start      Start backend acceptance server in headless mode for CI
-install-acceptance               Install the Playwright browsers used by the acceptance tests
-acceptance-test                  Start the acceptance tests in interactive (UI) mode
-ci-acceptance-test               Run the acceptance tests in headless mode for CI
+```shell
+git clone https://github.com/collective/volto-image-editor.git
+cd volto-image-editor
+make install                 # Volto, the frontend packages, and the core's build
+make -C backend install      # the backend add-on, in backend/.venv
 ```
 
-### 🏗️ Development Environment Setup
-
-Install package requirements:
+### 🚦 Start developing
 
 ```shell
-make install
+make -C backend create-site  # once: a site at http://localhost:8080/Plone (admin/admin)
+make -C backend start        # the backend, with collective.imageeditor
+make start                   # Volto at http://localhost:3000
+pnpm dev:core                # rebuilds the core when it changes
 ```
 
-### 🚦 Start Developing
-
-Start the backend:
+### ✅ Checks
 
 ```shell
-make backend-docker-start
-```
-
-In a separate terminal session, start the frontend:
-
-```shell
-make start
-```
-
-### 🧹 Lint Code
-
-Run ESLint, Prettier, and Stylelint in analyze mode:
-
-```shell
-make lint
-```
-
-### 🎨 Format Code
-
-Run ESLint, Prettier, and Stylelint in fix mode:
-
-```shell
+make lint                    # ESLint, Prettier and Stylelint
 make format
+make test                    # the core's and the Volto add-on's unit tests
+make i18n                    # the Volto add-on's messages
+make storybook-start         # the editor's stories, on port 6006
+make -C backend lint test    # the backend's lint and tests (100% coverage)
 ```
 
-### 🌍 Internationalization (i18n)
+The core's own texts are in `packages/image-editor-core/src/i18n/locales/`, one JSON file per language; a unit test checks that every language has every message.
 
-Extract the i18n messages to locales:
-
-```shell
-make i18n
-```
-
-### 🧪 Unit Tests
-
-Run unit tests:
+### 🧪 Acceptance tests
 
 ```shell
-make test
-```
-
-### 🧪 Acceptance Tests
-
-The acceptance tests use [Playwright](https://playwright.dev/) and live in `acceptance/tests`.
-The first time, install the browser they use:
-
-```shell
-make install-acceptance
-```
-
-Then run each of these steps in separate terminal sessions:
-
-In the first session, start the frontend in development mode:
-
-```shell
+make install-acceptance           # the Playwright browser
+make acceptance-backend-start     # a Plone acceptance backend on port 55001
 make acceptance-frontend-dev-start
+make acceptance-test              # or make ci-acceptance-test, headless
 ```
-
-In the second session, start the backend acceptance server:
-
-```shell
-make acceptance-backend-start
-```
-
-In the third session, start the Playwright interactive test runner:
-
-```shell
-make acceptance-test
-```
-
-Or run the suite headless, as CI does:
-
-```shell
-make ci-acceptance-test
-```
-
-The switch from Cypress changed a pnpm hoist pattern, so an existing checkout needs one install that rebuilds `node_modules`:
-
-```shell
-pnpm install --config.confirmModulesPurge=false
-```
-
 
 ## 📄 License
 
-This project is licensed under the MIT license.
-
+The frontend packages are licensed under the MIT license; the backend add-on under the GPL version 2.
 
 ## 🙏 Credits and Acknowledgements
 
@@ -293,13 +202,11 @@ The development of this add-on was supported by:
     <div>
         <img src="https://raw.githubusercontent.com/collective/volto-image-editor/refs/heads/main/docs/docs/_static/ifpb-icon.svg" height="50px" style="max-height:50px">
         <h3>Instituto Federal da Paraíba</h3>
-    </a>
     </div>
     <div>
         <img src="https://raw.githubusercontent.com/collective/volto-image-editor/refs/heads/main/docs/docs/_static/logo-simples.svg"  height="50px" style="max-height:50px">
         <h3>Simples Consultoria</h3>
-        </a>
     </div>
 </div>
 
-Generated using [Cookieplone (0.9.9)](https://github.com/plone/cookieplone) and [cookieplone-templates (62683ae)](https://github.com/plone/cookieplone-templates/commit/62683aec96c2b6454cc32e06e57910fab3d52425) on 2025-10-14 23:13:02.127574. A special thanks to all contributors and supporters!
+The layered editor brings together the original volto-image-editor, the text, shapes and background removal of volto-image-editor-plus, and the designer of collective-certificates.
