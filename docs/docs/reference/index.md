@@ -1,23 +1,21 @@
 ---
 myst:
   html_meta:
-    "description": "Volto Image Editor Reference"
-    "property=og:description": "Volto Image Editor Reference"
-    "property=og:title": "Volto Image Editor Reference"
-    "keywords": "Plone, _Volto Image Editor,_ reference"
+    "description": "Volto Image Editor reference documentation"
+    "property=og:description": "Volto Image Editor reference documentation"
+    "property=og:title": "Reference"
+    "keywords": "Plone, Volto Image Editor, reference, API, schema"
 ---
 
 # Reference
 
-This part of the documentation contains reference material, including APIs, configuration values, and environment variables.
+Technical specifications for configuration, REST API endpoints, the design JSON schema, and the core React package.
 
-> Reference guides are technical descriptions of the machinery and how to operate it.
-> Reference material is information-oriented.
+```{toctree}
+:maxdepth: 2
 
-```{seealso}
-https://diataxis.fr/reference/
+configuration
+rest-api
+design-schema
+core-api
 ```
-
-## Configuration
-
--   {doc}`plone:contributing/documentation/themes-and-extensions`

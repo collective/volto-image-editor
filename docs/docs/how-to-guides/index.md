@@ -3,28 +3,19 @@ myst:
   html_meta:
     "description": "Volto Image Editor how-to guides"
     "property=og:description": "Volto Image Editor how-to guides"
-    "property=og:title": "Volto Image Editor how-to guides"
-    "keywords": "Plone, Volto Image Editor, how-to, guides"
+    "property=og:title": "How-to guides"
+    "keywords": "Plone, Volto Image Editor, how-to guides"
 ---
 
 # How-to guides
 
-This part of the documentation contains how-to guides, including installation and usage.
+Task-oriented guides for installing, editing, removing backgrounds, and customizing the image editor.
 
-> How-to guides are directions that guide the reader through a problem or towards a result.
-> How-to guides are goal-oriented.
+```{toctree}
+:maxdepth: 2
 
-```{seealso}
-https://diataxis.fr/how-to-guides/
+install-and-configure
+edit-images-and-layers
+remove-and-refine-backgrounds
+customize-and-theme
 ```
-
-
-## Authors
-
--   {doc}`plone:contributing/documentation/myst-reference`
--   {doc}`plone:contributing/documentation/authors`
-
-
-## Designers
-
--   [Contribute to Plone Sphinx Theme](https://plone-sphinx-theme.readthedocs.io/guides/contribute.html)
