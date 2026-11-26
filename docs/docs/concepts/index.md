@@ -1,20 +1,18 @@
 ---
 myst:
   html_meta:
-    "description": "Volto Image Editor concepts"
-    "property=og:description": "Volto Image Editor concepts"
-    "property=og:title": "Volto Image Editor concepts"
-    "keywords": "Plone, Volto Image Editor, concepts"
+    "description": "Conceptual architecture of Volto Image Editor"
+    "property=og:description": "Conceptual architecture of Volto Image Editor"
+    "property=og:title": "Concepts"
+    "keywords": "Plone, Volto Image Editor, architecture, concepts"
 ---
 
 # Concepts
 
-This part of the documentation contains conceptual guides, including design defense and explanation of concepts for deeper study.
-The Diátaxis framework also calls this class of documentation _explanation_.
+Understand how the layered editor, storage model, alpha masks, and animated GIF pipeline fit together.
 
-> Explanation is a discursive treatment of a subject, that permits reflection.
-> Explanation is understanding-oriented.
+```{toctree}
+:maxdepth: 2
 
-```{seealso}
-https://diataxis.fr/explanation/
+architecture
 ```

@@ -49,3 +49,4 @@ validator
 Volto
 Vue
 Zope
+rembg

@@ -1,19 +1,18 @@
 ---
 myst:
   html_meta:
-    "description": "Volto Image Editor Tutorials"
-    "property=og:description": "Volto Image Editor Tutorials"
-    "property=og:title": "Volto Image Editor Tutorials"
+    "description": "Volto Image Editor tutorials"
+    "property=og:description": "Volto Image Editor tutorials"
+    "property=og:title": "Tutorials"
     "keywords": "Plone, Volto Image Editor, tutorials"
 ---
 
 # Tutorials
 
-This part of the documentation contains tutorials.
+Learn how to install and use Volto Image Editor from scratch.
 
-> A tutorial is an experience that takes place under the guidance of a tutor.
-> A tutorial is always learning-oriented.
+```{toctree}
+:maxdepth: 2
 
-```{seealso}
-https://diataxis.fr/tutorials/
+getting-started
 ```
