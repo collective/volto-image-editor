@@ -1,0 +1,29 @@
+.image-editor-file-widget .field-file-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.image-editor-file-widget .ui.basic.button.image-editor-open {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  gap: 0.375rem;
+}
+
+.image-editor-file-widget .file-widget-dropzone:focus-visible {
+  outline: 2px solid #007eb1;
+  outline-offset: 2px;
+}
+
+.image-editor-design-widget p {
+  margin: 0 0 0.5rem;
+}
+
+/* Volto shows it in #007eb1 and translucent, about 4.2:1 on white; text
+   this small needs 4.5:1. */
+.image-editor-file-widget .label-file-widget-input {
+  color: #00668f;
+  opacity: 1;
+}

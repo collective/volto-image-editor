@@ -6,3 +6,10 @@ export const FileWidget = loadable(
       /* webpackChunkName: "Widgets" */ '@plone-collective/volto-image-editor/components/Widgets/FileWidget'
     ),
 );
+
+export const DesignWidget = loadable(
+  () =>
+    import(
+      /* webpackChunkName: "Widgets" */ '@plone-collective/volto-image-editor/components/Widgets/DesignWidget'
+    ),
+);

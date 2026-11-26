@@ -1,24 +1,16 @@
 import type { ConfigType } from '@plone/registry';
-import type { ImageSettings } from '@plone-collective/volto-image-editor/types/ImageSettings';
+import type { EditorSettingsInput } from '@plone-collective/image-editor-core';
 
+/**
+ * `config.settings.imageEditor` overrides the editor's defaults, such as its
+ * tools or zoom steps. The site's control panel, when collective.imageeditor
+ * is installed, has the last word on what it covers.
+ */
 export const install = (config: ConfigType) => {
-  const imageEditorSettings: ImageSettings = {
-    aspectRatio: '16:9',
-    imageRestriction: 'fit-area',
-    stencilType: 'rectangle',
-    minWidth: 50,
-    minHeight: 50,
-    maxCropWidth: undefined,
-    maxCropHeight: undefined,
-    scalable: true,
-    stencilGrid: true,
-    minScale: 0.1,
-    maxScale: 3,
+  const settings = config.settings as unknown as {
+    imageEditor?: EditorSettingsInput;
   };
-
-  // Default settings for the image editor
-  config.settings.imageEditor = imageEditorSettings;
-
+  settings.imageEditor = { ...settings.imageEditor };
   return config;
 };
 

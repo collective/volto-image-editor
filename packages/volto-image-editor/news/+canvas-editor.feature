@@ -1,0 +1,1 @@
+Replaced the crop dialog with a layered image editor: add images from the computer or the site, text and shapes; move, resize, rotate, crop, flip and adjust each layer; undo and redo; and work by keyboard and screen reader. The editor loads only when it is opened. @Humanaice

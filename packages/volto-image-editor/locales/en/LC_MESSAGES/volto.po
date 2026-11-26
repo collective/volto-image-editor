@@ -11,19 +11,14 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
-#. Default: "Aspect Ratio"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Aspect Ratio"
-msgstr ""
-
 #. Default: "Choose a file"
 #: components/Widgets/FileWidget
 msgid "Choose a file"
 msgstr ""
 
-#. Default: "Circle"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Circle"
+#. Default: "Delete the file {filename}"
+#: components/Widgets/FileWidget
+msgid "Delete the file {filename}"
 msgstr ""
 
 #. Default: "Drop file here to replace the existing file"
@@ -42,13 +37,8 @@ msgid "Drop files here ..."
 msgstr ""
 
 #. Default: "Edit image"
-#: components/ImageEditor/Wrapper/ImageEditorWrapper
+#: components/Widgets/FileWidget
 msgid "Edit image"
-msgstr ""
-
-#. Default: "Editor Settings"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Editor Settings"
 msgstr ""
 
 #. Default: "File is not of the accepted type {accept}"
@@ -56,89 +46,24 @@ msgstr ""
 msgid "File is not of the accepted type {accept}"
 msgstr ""
 
-#. Default: "Fill"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Fill Area"
+#. Default: "Forget the layers"
+#: components/Widgets/DesignWidget
+msgid "Forget the layers"
 msgstr ""
 
-#. Default: "Fit"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Fit Area"
+#. Default: "Hex"
+#: components/ImageEditorDialog/PloneColorPicker
+msgid "Hex"
 msgstr ""
 
-#. Default: "Free"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Free aspect ratio"
+#. Default: "Hue"
+#: components/ImageEditorDialog/PloneColorPicker
+msgid "Hue"
 msgstr ""
 
-#. Default: "Image Restriction"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Image Restriction"
-msgstr ""
-
-#. Default: "2:1"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Landscape (2:1)"
-msgstr ""
-
-#. Default: "Max height"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Max height"
-msgstr ""
-
-#. Default: "Max width"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Max width"
-msgstr ""
-
-#. Default: "Maximum Crop Dimensions"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Maximum Crop Dimensions"
-msgstr ""
-
-#. Default: "Min height"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Min height"
-msgstr ""
-
-#. Default: "Min width"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Min width"
-msgstr ""
-
-#. Default: "Minimum Dimensions"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Minimum Dimensions"
-msgstr ""
-
-#. Default: "9:16"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Mobile (9:16)"
-msgstr ""
-
-#. Default: "4:3"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Monitor (4:3)"
-msgstr ""
-
-#. Default: "Free"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "No Restriction"
-msgstr ""
-
-#. Default: "3:4"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Photo (3:4)"
-msgstr ""
-
-#. Default: "1:2"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Portrait (1:2)"
-msgstr ""
-
-#. Default: "Rectangle"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Rectangle"
+#. Default: "Palette"
+#: components/ImageEditorDialog/PloneColorPicker
+msgid "Palette"
 msgstr ""
 
 #. Default: "Replace existing file"
@@ -146,42 +71,17 @@ msgstr ""
 msgid "Replace existing file"
 msgstr ""
 
-#. Default: "Reset rotation and flip"
-#: components/ImageEditor/components/Navigation/Navigation
-msgid "Reset rotation and flip"
-msgstr ""
-
-#. Default: "1:1"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Square (1:1)"
-msgstr ""
-
-#. Default: "Stencil"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Stencil"
-msgstr ""
-
-#. Default: "Stencil Grid"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Stencil Grid"
-msgstr ""
-
-#. Default: "Stencil Type"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Stencil Type"
-msgstr ""
-
 #. Default: "The file you uploaded exceeded the maximum allowed size of {size} bytes"
 #: components/Widgets/FileWidget
 msgid "The file you uploaded exceeded the maximum allowed size of {size} bytes"
 msgstr ""
 
-#. Default: "21:9"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Ultra Wide (21:9)"
+#. Default: "The image keeps {count, plural, one {# layer} other {# layers}} to edit it again."
+#: components/Widgets/DesignWidget
+msgid "The image keeps {count, plural, one {# layer} other {# layers}} to edit it again."
 msgstr ""
 
-#. Default: "16:9"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Widescreen (16:9)"
+#. Default: "The image stays as it is; the editor starts from it next time."
+#: components/Widgets/DesignWidget
+msgid "The image stays as it is; the editor starts from it next time."
 msgstr ""

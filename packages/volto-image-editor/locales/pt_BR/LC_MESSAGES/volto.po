@@ -16,20 +16,15 @@ msgstr ""
 "Preferred-Encodings: utf-8\n"
 "Domain: volto\n"
 
-#. Default: "Aspect Ratio"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Aspect Ratio"
-msgstr "Proporção"
-
 #. Default: "Choose a file"
 #: components/Widgets/FileWidget
 msgid "Choose a file"
 msgstr "Escolha um arquivo"
 
-#. Default: "Circle"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Circle"
-msgstr "Círculo"
+#. Default: "Delete the file {filename}"
+#: components/Widgets/FileWidget
+msgid "Delete the file {filename}"
+msgstr "Excluir o arquivo {filename}"
 
 #. Default: "Drop file here to replace the existing file"
 #: components/Widgets/FileWidget
@@ -47,146 +42,51 @@ msgid "Drop files here ..."
 msgstr "Solte os arquivos aqui ..."
 
 #. Default: "Edit image"
-#: components/ImageEditor/Wrapper/ImageEditorWrapper
+#: components/Widgets/FileWidget
 msgid "Edit image"
 msgstr "Editar imagem"
-
-#. Default: "Editor Settings"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Editor Settings"
-msgstr "Configurações do Editor"
 
 #. Default: "File is not of the accepted type {accept}"
 #: components/Widgets/FileWidget
 msgid "File is not of the accepted type {accept}"
 msgstr "O arquivo não é do tipo aceito {accept}"
 
-#. Default: "Fill"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Fill Area"
-msgstr "Preencher Área"
+#. Default: "Forget the layers"
+#: components/Widgets/DesignWidget
+msgid "Forget the layers"
+msgstr "Esquecer as camadas"
 
-#. Default: "Fit"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Fit Area"
-msgstr "Ajustar à Área"
+#. Default: "Hex"
+#: components/ImageEditorDialog/PloneColorPicker
+msgid "Hex"
+msgstr "Hex"
 
-#. Default: "Free"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Free aspect ratio"
-msgstr "Proporção livre"
+#. Default: "Hue"
+#: components/ImageEditorDialog/PloneColorPicker
+msgid "Hue"
+msgstr "Matiz"
 
-#. Default: "Image Restriction"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Image Restriction"
-msgstr "Restrição de Imagem"
-
-#. Default: "2:1"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Landscape (2:1)"
-msgstr "Paisagem (2:1)"
-
-#. Default: "Max height"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Max height"
-msgstr "Altura máxima"
-
-#. Default: "Max width"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Max width"
-msgstr "Largura máxima"
-
-#. Default: "Maximum Crop Dimensions"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Maximum Crop Dimensions"
-msgstr "Dimensões Máximas de Corte"
-
-#. Default: "Min height"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Min height"
-msgstr "Altura mínima"
-
-#. Default: "Min width"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Min width"
-msgstr "Largura mínima"
-
-#. Default: "Minimum Dimensions"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Minimum Dimensions"
-msgstr "Dimensões Mínimas"
-
-#. Default: "9:16"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Mobile (9:16)"
-msgstr "Celular (9:16)"
-
-#. Default: "4:3"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Monitor (4:3)"
-msgstr "Monitor (4:3)"
-
-#. Default: "Free"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "No Restriction"
-msgstr "Sem Restrição"
-
-#. Default: "3:4"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Photo (3:4)"
-msgstr "Foto (3:4)"
-
-#. Default: "1:2"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Portrait (1:2)"
-msgstr "Retrato (1:2)"
-
-#. Default: "Rectangle"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Rectangle"
-msgstr "Retângulo"
+#. Default: "Palette"
+#: components/ImageEditorDialog/PloneColorPicker
+msgid "Palette"
+msgstr "Paleta"
 
 #. Default: "Replace existing file"
 #: components/Widgets/FileWidget
 msgid "Replace existing file"
 msgstr "Substituir arquivo existente"
 
-#. Default: "Reset rotation and flip"
-#: components/ImageEditor/components/Navigation/Navigation
-msgid "Reset rotation and flip"
-msgstr "Redefinir rotação e inversão"
-
-#. Default: "1:1"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Square (1:1)"
-msgstr "Quadrado (1:1)"
-
-#. Default: "Stencil"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Stencil"
-msgstr "Estêncil"
-
-#. Default: "Stencil Grid"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Stencil Grid"
-msgstr "Grade do Estêncil"
-
-#. Default: "Stencil Type"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Stencil Type"
-msgstr "Tipo de Estêncil"
-
 #. Default: "The file you uploaded exceeded the maximum allowed size of {size} bytes"
 #: components/Widgets/FileWidget
 msgid "The file you uploaded exceeded the maximum allowed size of {size} bytes"
 msgstr "O arquivo que você enviou excedeu o tamanho máximo permitido de {size} bytes"
 
-#. Default: "21:9"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Ultra Wide (21:9)"
-msgstr "Ultra Largo (21:9)"
+#. Default: "The image keeps {count, plural, one {# layer} other {# layers}} to edit it again."
+#: components/Widgets/DesignWidget
+msgid "The image keeps {count, plural, one {# layer} other {# layers}} to edit it again."
+msgstr "A imagem guarda {count, plural, one {# camada} other {# camadas}} para ser editada de novo."
 
-#. Default: "16:9"
-#: components/ImageEditor/components/SettingsModal/SettingsModal
-msgid "Widescreen (16:9)"
-msgstr "Tela Larga (16:9)"
+#. Default: "The image stays as it is; the editor starts from it next time."
+#: components/Widgets/DesignWidget
+msgid "The image stays as it is; the editor starts from it next time."
+msgstr "A imagem fica como está; o editor parte dela na próxima vez."
