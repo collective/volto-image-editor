@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collective.github.io/volto-image-editor/design.schema.json",
+  "title": "Image editor design",
+  "description": "A layered design: the canvas and the layers drawn on it, bottom first. Coordinates and sizes are canvas pixels; rotation is in degrees, clockwise, around the layer's center.",
+  "type": "object",
+  "required": ["version", "width", "height", "layers"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "width": { "type": "integer", "minimum": 1, "maximum": 16384 },
+    "height": { "type": "integer", "minimum": 1, "maximum": 16384 },
+    "background": {
+      "description": "The canvas color, or null for a transparent canvas.",
+      "oneOf": [{ "$ref": "#/$defs/color" }, { "type": "null" }]
+    },
+    "layers": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/imageLayer" },
+          { "$ref": "#/$defs/textLayer" },
+          { "$ref": "#/$defs/shapeLayer" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "colorOrNone": {
+      "oneOf": [{ "$ref": "#/$defs/color" }, { "type": "null" }]
+    },
+    "base": {
+      "type": "object",
+      "required": ["id", "type", "x", "y", "width", "height"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+        "type": { "enum": ["image", "text", "shape"] },
+        "name": { "type": "string", "maxLength": 200 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "rotation": { "type": "number", "minimum": -360, "maximum": 360 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "visible": { "type": "boolean" },
+        "locked": { "type": "boolean" }
+      }
+    },
+    "imageLayer": {
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "type": "object",
+      "required": ["src"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "type": { "const": "image" },
+        "src": {
+          "description": "A data URL, an `asset:<sha256>` reference to a stored asset, or a URL.",
+          "type": "string",
+          "maxLength": 33554432
+        },
+        "originalSrc": {
+          "description": "The source before its background was removed, to restore it.",
+          "type": "string",
+          "maxLength": 33554432
+        },
+        "alphaMask": {
+          "description": "A PNG or WebP image with the aspect ratio of the source, whose alpha channel says which parts of the source are visible: a data URL, an `asset:<sha256>` reference to a stored asset, or a URL.",
+          "type": "string",
+          "maxLength": 33554432
+        },
+        "crop": {
+          "description": "The part of the source shown, as fractions of its width and height.",
+          "type": "object",
+          "required": ["x", "y", "width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number", "minimum": 0, "maximum": 1 },
+            "y": { "type": "number", "minimum": 0, "maximum": 1 },
+            "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+          }
+        },
+        "flipX": { "type": "boolean" },
+        "flipY": { "type": "boolean" },
+        "mask": { "enum": ["none", "rounded", "circle"] },
+        "radius": { "type": "number", "minimum": 0 },
+        "filters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "brightness": { "type": "number", "minimum": -100, "maximum": 100 },
+            "contrast": { "type": "number", "minimum": -100, "maximum": 100 },
+            "saturation": { "type": "number", "minimum": -100, "maximum": 100 },
+            "hue": { "type": "number", "minimum": -180, "maximum": 180 },
+            "blur": { "type": "number", "minimum": 0, "maximum": 50 }
+          }
+        }
+      }
+    },
+    "textLayer": {
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "type": "object",
+      "required": ["text"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "type": { "const": "text" },
+        "text": { "type": "string", "maxLength": 5000 },
+        "fontFamily": { "type": "string", "maxLength": 200 },
+        "fontSize": { "type": "number", "minimum": 1, "maximum": 2000 },
+        "bold": { "type": "boolean" },
+        "italic": { "type": "boolean" },
+        "underline": { "type": "boolean" },
+        "strikethrough": { "type": "boolean" },
+        "color": { "$ref": "#/$defs/color" },
+        "highlight": { "$ref": "#/$defs/colorOrNone" },
+        "align": { "enum": ["left", "center", "right"] },
+        "lineHeight": { "type": "number", "minimum": 0.5, "maximum": 4 }
+      }
+    },
+    "shapeLayer": {
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "type": "object",
+      "required": ["shape"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "type": { "const": "shape" },
+        "shape": {
+          "enum": ["rectangle", "ellipse", "triangle", "arrow", "line", "star"]
+        },
+        "fill": { "$ref": "#/$defs/colorOrNone" },
+        "stroke": { "$ref": "#/$defs/colorOrNone" },
+        "strokeWidth": { "type": "number", "minimum": 0, "maximum": 500 },
+        "radius": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

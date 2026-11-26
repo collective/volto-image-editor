@@ -1,0 +1,32 @@
+{
+  "plugins": {
+    "../../core/packages/scripts/prepublish.js": {}
+  },
+  "hooks": {
+    "before:init": ["pnpm build", "pnpm vitest run"],
+    "after:bump": [
+      "uvx towncrier build --draft --yes --version ${version} > .changelog.draft",
+      "uvx towncrier build --yes --version ${version}"
+    ],
+    "after:release": "rm .changelog.draft"
+  },
+  "npm": {
+    "publish": false
+  },
+  "plonePrePublish": {
+    "publish": true
+  },
+  "git": {
+    "changelog": "uvx towncrier build --draft --yes --version 0.0.0",
+    "requireUpstream": false,
+    "requireCleanWorkingDir": false,
+    "commitMessage": "Release @plone-collective/image-editor-core ${version}",
+    "tagName": "image-editor-core-${version}",
+    "tagAnnotation": "Release ${version}"
+  },
+  "github": {
+    "release": true,
+    "releaseName": "@plone-collective/image-editor-core ${version}",
+    "releaseNotes": "cat .changelog.draft"
+  }
+}

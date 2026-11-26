@@ -1,0 +1,89 @@
+{
+  "name": "@plone-collective/image-editor-core",
+  "version": "2.0.0-alpha.0",
+  "description": "A layered, accessible image editor for Plone frontends: the host-neutral core shared by the Volto and Aurora add-ons.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "plone",
+    "volto",
+    "aurora",
+    "image-editor",
+    "react"
+  ],
+  "author": {
+    "name": "Simples Consultoria",
+    "url": "https://simplesconsultoria.com.br/"
+  },
+  "homepage": "https://github.com/collective/volto-image-editor#readme",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:collective/volto-image-editor",
+    "directory": "packages/image-editor-core"
+  },
+  "bugs": {
+    "url": "https://github.com/collective/volto-image-editor/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./gif": {
+      "import": {
+        "types": "./dist/gif.d.ts",
+        "default": "./dist/gif.js"
+      },
+      "require": {
+        "types": "./dist/gif.d.cts",
+        "default": "./dist/gif.cjs"
+      }
+    },
+    "./styles.css": "./dist/styles.css",
+    "./schema.json": "./schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "schema.json",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.2.0",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "jsdom": "^22.1.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.1.2"
+  }
+}
