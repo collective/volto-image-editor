@@ -1,0 +1,11 @@
+{
+  "imageEditor": {
+    "edit": "Bild bearbeiten",
+    "design": {
+      "layers_one": "Das Bild behält {{count}} Ebene, um es erneut zu bearbeiten.",
+      "layers_other": "Das Bild behält {{count}} Ebenen, um es erneut zu bearbeiten.",
+      "forget": "Ebenen verwerfen",
+      "forgetHelp": "Das Bild bleibt, wie es ist; der Editor beginnt beim nächsten Mal mit ihm."
+    }
+  }
+}

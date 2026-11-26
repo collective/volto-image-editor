@@ -1,0 +1,12 @@
+{
+  "imageEditor": {
+    "edit": "Modifica immagine",
+    "design": {
+      "layers_one": "L'immagine conserva {{count}} livello per modificarla di nuovo.",
+      "layers_many": "L'immagine conserva {{count}} livelli per modificarla di nuovo.",
+      "layers_other": "L'immagine conserva {{count}} livelli per modificarla di nuovo.",
+      "forget": "Dimentica i livelli",
+      "forgetHelp": "L'immagine resta com'è; la prossima volta l'editor parte da essa."
+    }
+  }
+}

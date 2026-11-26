@@ -1,0 +1,12 @@
+{
+  "imageEditor": {
+    "edit": "Editar imagen",
+    "design": {
+      "layers_one": "La imagen conserva {{count}} capa para editarla de nuevo.",
+      "layers_many": "La imagen conserva {{count}} capas para editarla de nuevo.",
+      "layers_other": "La imagen conserva {{count}} capas para editarla de nuevo.",
+      "forget": "Olvidar las capas",
+      "forgetHelp": "La imagen queda como está; el editor parte de ella la próxima vez."
+    }
+  }
+}
