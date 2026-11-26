@@ -1,0 +1,10 @@
+<configure xmlns="http://namespaces.zope.org/zope">
+
+  <!-- Granted to Manager, Site Administrator, Editor and Contributor by
+       the install profile's rolemap.xml. -->
+  <permission
+      id="collective.imageeditor.UseBackgroundRemoval"
+      title="collective.imageeditor: Use background removal"
+      />
+
+</configure>

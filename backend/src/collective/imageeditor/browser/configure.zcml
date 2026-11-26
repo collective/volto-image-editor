@@ -1,0 +1,14 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:browser="http://namespaces.zope.org/browser"
+    >
+
+  <browser:page
+      name="image-design-asset"
+      for="*"
+      class=".asset.DesignAssetView"
+      permission="zope2.View"
+      layer="collective.imageeditor.interfaces.IBrowserLayer"
+      />
+
+</configure>

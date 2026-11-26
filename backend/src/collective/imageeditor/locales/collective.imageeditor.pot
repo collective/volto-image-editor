@@ -1,0 +1,203 @@
+#--- PLEASE EDIT THE LINES BELOW CORRECTLY ---
+#SOME DESCRIPTIVE TITLE.
+#FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2026-11-23 19:01+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI +ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0\n"
+"Language-Code: en\n"
+"Language-Name: English\n"
+"Preferred-Encodings: utf-8 latin1\n"
+"Domain: collective.imageeditor\n"
+
+#: collective/imageeditor/services/remove_background/post.py:61
+msgid "Background removal is disabled on this site."
+msgstr ""
+
+#: collective/imageeditor/behaviors/configure.zcml:14
+msgid "Image design"
+msgstr ""
+
+#: collective/imageeditor/controlpanel/controlpanel.py:33
+#: collective/imageeditor/profiles/default/controlpanel.xml
+msgid "Image editor"
+msgstr ""
+
+#: collective/imageeditor/profiles.zcml:13
+msgid "Image editor for Plone: Install"
+msgstr ""
+
+#: collective/imageeditor/profiles.zcml:21
+msgid "Image editor for Plone: Uninstall"
+msgstr ""
+
+#: collective/imageeditor/design/field.py:72
+msgid "Invalid design: ${error}"
+msgstr ""
+
+#: collective/imageeditor/vocabularies/export_formats.py:15
+msgid "JPEG"
+msgstr ""
+
+#: collective/imageeditor/profiles.zcml:13
+msgid "Layered image designs, editor settings and background removal for volto-image-editor."
+msgstr ""
+
+#: collective/imageeditor/vocabularies/export_formats.py:14
+msgid "PNG"
+msgstr ""
+
+#: collective/imageeditor/vocabularies/export_formats.py:13
+msgid "Same as the source"
+msgstr ""
+
+#: collective/imageeditor/services/remove_background/post.py:77
+msgid "Send the image as a data URL in the 'image' key."
+msgstr ""
+
+#: collective/imageeditor/controlpanel/controlpanel.py:34
+msgid "Settings of the image editor."
+msgstr ""
+
+#: collective/imageeditor/services/remove_background/post.py:92
+msgid "The background of this image could not be removed."
+msgstr ""
+
+#: collective/imageeditor/services/remove_background/post.py:67
+msgid "The background removal engine is not installed on this server."
+msgstr ""
+
+#: collective/imageeditor/deserializers/design.py:42
+msgid "The design is not valid JSON."
+msgstr ""
+
+#: collective/imageeditor/design/assets.py:128
+msgid "The image data URL must be base64 encoded."
+msgstr ""
+
+#: collective/imageeditor/design/assets.py:142
+msgid "The image data is not a ${type} image."
+msgstr ""
+
+#: collective/imageeditor/design/assets.py:137
+msgid "The image data is not valid base64."
+msgstr ""
+
+#: collective/imageeditor/design/assets.py:116
+msgid "The image is not a data URL."
+msgstr ""
+
+#: collective/imageeditor/design/assets.py:132
+msgid "The image is too large."
+msgstr ""
+
+#: collective/imageeditor/behaviors/configure.zcml:14
+msgid "The layers of an image, so the image editor can edit it again."
+msgstr ""
+
+#: collective/imageeditor/profiles.zcml:21
+msgid "Uninstall Image editor for Plone."
+msgstr ""
+
+#: collective/imageeditor/design/assets.py:289
+msgid "Unknown image ${sha} in layer ${layer}."
+msgstr ""
+
+#: collective/imageeditor/design/assets.py:279
+msgid "Unsupported image source in layer ${layer}: use a PNG, JPEG, WebP or GIF data URL, or an http(s) URL."
+msgstr ""
+
+#: collective/imageeditor/design/assets.py:122
+msgid "Unsupported image type ${type}: use PNG, JPEG, WebP or GIF."
+msgstr ""
+
+#: collective/imageeditor/vocabularies/export_formats.py:16
+msgid "WebP"
+msgstr ""
+
+#. Default: "Enable the remove-background tool. The server also needs the optional rembg engine, installed with the [rembg] extra."
+#: collective/imageeditor/interfaces.py:39
+msgid "help_background_removal"
+msgstr ""
+
+#. Default: "Sizes offered for a new canvas, one per line, as Label|width|height. Lines in another form are ignored."
+#: collective/imageeditor/interfaces.py:93
+msgid "help_canvas_presets"
+msgstr ""
+
+#. Default: "Format of the image saved by the editor. Same as the source keeps the format of the edited image, or PNG when it cannot."
+#: collective/imageeditor/interfaces.py:67
+msgid "help_export_format"
+msgstr ""
+
+#. Default: "Quality of JPEG and WebP exports, from 1 to 100."
+#: collective/imageeditor/interfaces.py:81
+msgid "help_export_quality"
+msgstr ""
+
+#. Default: "Fonts offered for text layers, one CSS font-family value per line. The fonts must be available in the browser."
+#: collective/imageeditor/interfaces.py:107
+msgid "help_fonts"
+msgstr ""
+
+#. Default: "The layers of the image, to edit it again."
+#: collective/imageeditor/behaviors/design.py:26
+msgid "help_image_design"
+msgstr ""
+
+#. Default: "Largest image, in megabytes, accepted in a design or by the remove-background tool."
+#: collective/imageeditor/interfaces.py:121
+msgid "help_max_asset_size"
+msgstr ""
+
+#. Default: "Longest side, in pixels, of a canvas or of an imported image. Larger images are scaled down."
+#: collective/imageeditor/interfaces.py:52
+msgid "help_max_canvas_size"
+msgstr ""
+
+#. Default: "Background removal"
+#: collective/imageeditor/interfaces.py:38
+msgid "label_background_removal"
+msgstr ""
+
+#. Default: "Canvas presets"
+#: collective/imageeditor/interfaces.py:92
+msgid "label_canvas_presets"
+msgstr ""
+
+#. Default: "Export format"
+#: collective/imageeditor/interfaces.py:66
+msgid "label_export_format"
+msgstr ""
+
+#. Default: "Export quality"
+#: collective/imageeditor/interfaces.py:80
+msgid "label_export_quality"
+msgstr ""
+
+#. Default: "Fonts"
+#: collective/imageeditor/interfaces.py:106
+msgid "label_fonts"
+msgstr ""
+
+#. Default: "Image design"
+#: collective/imageeditor/behaviors/design.py:25
+msgid "label_image_design"
+msgstr ""
+
+#. Default: "Maximum image size (MB)"
+#: collective/imageeditor/interfaces.py:120
+msgid "label_max_asset_size"
+msgstr ""
+
+#. Default: "Maximum canvas size"
+#: collective/imageeditor/interfaces.py:51
+msgid "label_max_canvas_size"
+msgstr ""

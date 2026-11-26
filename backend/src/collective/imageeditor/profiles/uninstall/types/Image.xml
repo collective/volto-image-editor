@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<object meta_type="Dexterity FTI"
+        name="Image"
+>
+  <property name="behaviors"
+            purge="false"
+  >
+    <element remove="True"
+             value="collective.imageeditor.design"
+    />
+  </property>
+</object>
