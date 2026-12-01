@@ -97,7 +97,8 @@
             "contrast": { "type": "number", "minimum": -100, "maximum": 100 },
             "saturation": { "type": "number", "minimum": -100, "maximum": 100 },
             "hue": { "type": "number", "minimum": -180, "maximum": 180 },
-            "blur": { "type": "number", "minimum": 0, "maximum": 50 }
+            "blur": { "type": "number", "minimum": 0, "maximum": 50 },
+            "smooth": { "type": "number", "minimum": 0, "maximum": 100 }
           }
         }
       }
