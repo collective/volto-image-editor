@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { outputType } from '../render/export';
+import { designHasTransparency, outputType } from '../render/export';
 import {
   applyMatrix,
   cssFilter,
   filterMatrix,
+  hasCssFilters,
   hasFilters,
 } from '../render/filters';
 import { decodeGif, encodeGif, isGifBytes, isGifSource } from '../render/gif';
@@ -15,8 +16,9 @@ import {
   paintBrushStroke,
 } from '../render/mask';
 import { shapePaint, shapePath } from '../render/shapes';
+import { applySmooth } from '../render/smooth';
 import { fontOf, layoutText } from '../render/text';
-import type { TextLayer } from '../model/types';
+import type { Design, TextLayer } from '../model/types';
 
 // Every character is 10 pixels wide.
 const measure = (text: string) => text.length * 10;
@@ -104,6 +106,53 @@ describe('filters', () => {
     );
     expect(hasFilters({ hue: 0 })).toBe(false);
     expect(hasFilters({ hue: 10 })).toBe(true);
+    expect(hasFilters({ smooth: 40 })).toBe(true);
+    expect(hasCssFilters({ smooth: 40 })).toBe(false);
+    expect(hasCssFilters({ smooth: 40, contrast: 10 })).toBe(true);
+  });
+
+  it('smooths noisy pixels while preserving sharp edges and alpha', () => {
+    // 8x4 image: left half noisy gray (120/140), right half crisp white (255),
+    // bottom-left pixel transparent.
+    const w = 8;
+    const h = 4;
+    const pixels = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        const i = (y * w + x) * 4;
+        if (x < 4) {
+          const v = (x + y) % 2 === 0 ? 115 : 145;
+          pixels[i] = v;
+          pixels[i + 1] = v;
+          pixels[i + 2] = v;
+        } else {
+          pixels[i] = 255;
+          pixels[i + 1] = 255;
+          pixels[i + 2] = 255;
+        }
+        pixels[i + 3] = x === 0 && y === h - 1 ? 0 : 255;
+      }
+    }
+
+    const noop = new Uint8ClampedArray(pixels);
+    applySmooth(noop, w, h, 0);
+    expect(Array.from(noop)).toEqual(Array.from(pixels));
+
+    const smoothed = new Uint8ClampedArray(pixels);
+    applySmooth(smoothed, w, h, 60);
+    // Noise on the left half is reduced (two adjacent pixels move closer together)
+    const beforeDiff = Math.abs(
+      pixels[(1 * w + 1) * 4] - pixels[(1 * w + 2) * 4],
+    );
+    const afterDiff = Math.abs(
+      smoothed[(1 * w + 1) * 4] - smoothed[(1 * w + 2) * 4],
+    );
+    expect(afterDiff).toBeLessThan(beforeDiff);
+    // Crisp white edge on the right stays bright (> 240)
+    expect(smoothed[(1 * w + 4) * 4]).toBeGreaterThan(240);
+    // Alpha channel is preserved
+    expect(smoothed[((h - 1) * w + 0) * 4 + 3]).toBe(0);
+    expect(smoothed[(1 * w + 1) * 4 + 3]).toBe(255);
   });
 
   it('changes pixels as the CSS filters do', () => {
@@ -121,10 +170,91 @@ describe('filters', () => {
 });
 
 describe('output', () => {
+  const baseDesign = (patch: Partial<Design> = {}): Design => ({
+    version: 1,
+    width: 400,
+    height: 300,
+    background: null,
+    layers: [
+      {
+        id: 'image',
+        type: 'image',
+        x: 0,
+        y: 0,
+        width: 400,
+        height: 300,
+        src: 'data:image/jpeg;base64,AAAA',
+      },
+    ],
+    ...patch,
+  });
+
   it('keeps the source format when it can', () => {
     expect(outputType('auto', 'image/jpeg')).toBe('image/jpeg');
+    expect(outputType('auto', 'image/jpeg', baseDesign())).toBe('image/jpeg');
     expect(outputType('auto', 'image/gif')).toBe('image/gif');
     expect(outputType('image/webp', 'image/jpeg')).toBe('image/webp');
+  });
+
+  it('promotes JPEG to PNG in auto mode when the design has transparency', () => {
+    const withAlphaMask = baseDesign({
+      layers: [
+        {
+          id: 'image',
+          type: 'image',
+          x: 0,
+          y: 0,
+          width: 400,
+          height: 300,
+          src: 'data:image/jpeg;base64,AAAA',
+          alphaMask: 'data:image/png;base64,BBBB',
+        },
+      ],
+    });
+    expect(designHasTransparency(withAlphaMask)).toBe(true);
+    expect(outputType('auto', 'image/jpeg', withAlphaMask)).toBe('image/png');
+    // Explicit JPEG format is respected
+    expect(outputType('image/jpeg', 'image/jpeg', withAlphaMask)).toBe(
+      'image/jpeg',
+    );
+    // An opaque canvas background keeps JPEG
+    expect(
+      outputType('auto', 'image/jpeg', {
+        ...withAlphaMask,
+        background: '#ffffff',
+      }),
+    ).toBe('image/jpeg');
+
+    const withRounded = baseDesign({
+      layers: [
+        {
+          id: 'image',
+          type: 'image',
+          x: 0,
+          y: 0,
+          width: 400,
+          height: 300,
+          src: 'data:image/jpeg;base64,AAAA',
+          mask: 'circle',
+        },
+      ],
+    });
+    expect(outputType('auto', 'image/jpeg', withRounded)).toBe('image/png');
+
+    const uncovered = baseDesign({
+      layers: [
+        {
+          id: 'image',
+          type: 'image',
+          x: 20,
+          y: 20,
+          width: 200,
+          height: 200,
+          src: 'data:image/jpeg;base64,AAAA',
+        },
+      ],
+    });
+    expect(outputType('auto', 'image/jpeg', uncovered)).toBe('image/png');
   });
 
   it('reads data URLs', () => {

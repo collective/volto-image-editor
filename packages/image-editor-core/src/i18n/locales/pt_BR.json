@@ -126,6 +126,7 @@
   "show": "Mostrar {name}",
   "siteImages": "Imagens do site",
   "size": "Tamanho",
+  "smooth": "Suavizar",
   "stage": "Canvas, {width} por {height} pixels",
   "strikethrough": "Tachado",
   "strokeColor": "Borda",

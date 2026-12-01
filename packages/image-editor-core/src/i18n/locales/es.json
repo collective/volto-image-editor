@@ -126,6 +126,7 @@
   "show": "Mostrar {name}",
   "siteImages": "Imágenes del sitio",
   "size": "Tamaño",
+  "smooth": "Suavizar",
   "stage": "Lienzo, {width} por {height} píxeles",
   "strikethrough": "Tachado",
   "strokeColor": "Borde",

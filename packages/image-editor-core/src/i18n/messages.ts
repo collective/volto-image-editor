@@ -161,6 +161,7 @@ const messages = define({
   saturation: { id: 'saturation', defaultMessage: 'Saturation' },
   hue: { id: 'hue', defaultMessage: 'Hue' },
   blur: { id: 'blur', defaultMessage: 'Blur' },
+  smooth: { id: 'smooth', defaultMessage: 'Smooth' },
   resetAdjustments: {
     id: 'resetAdjustments',
     defaultMessage: 'Reset adjustments',

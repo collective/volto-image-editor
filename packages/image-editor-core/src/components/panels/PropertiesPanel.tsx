@@ -652,6 +652,15 @@ function ImageProperties({
             onChange={(value) => filter('blur', value)}
             onCommit={onSeal}
           />
+          <Slider
+            label={t(messages.smooth)}
+            value={filters.smooth}
+            min={0}
+            max={100}
+            unit={t(messages.percent)}
+            onChange={(value) => filter('smooth', value)}
+            onCommit={onSeal}
+          />
           <div className="ie-actions">
             <ToolButton
               label={t(messages.resetAdjustments)}
