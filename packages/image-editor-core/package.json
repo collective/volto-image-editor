@@ -77,8 +77,10 @@
   },
   "devDependencies": {
     "@testing-library/react": "^16.2.0",
+    "@types/jest-axe": "^3.5.9",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",
+    "jest-axe": "^8.0.0",
     "jsdom": "^22.1.0",
     "react": "18.2.0",
     "react-dom": "18.2.0",
