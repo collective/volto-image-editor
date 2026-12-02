@@ -1,4 +1,3 @@
-// The CMS UI's messages are not loaded here: its controls go by their keys.
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
