@@ -1,5 +1,5 @@
-# The image builds from the repository root, so it can copy the add-ons in
-# `packages/` next to the app: `docker build . -f volto/Dockerfile`.
+# The images build from the repository root, so they can copy the add-ons in
+# `packages/` next to their app: `docker build . -f <app>/Dockerfile`.
 # Leave out what a clean checkout does not have.
 
 # Repository
@@ -31,6 +31,13 @@ volto/core
 volto/build
 volto/acceptance
 volto/cache
+aurora/build
+aurora/.react-router
+aurora/.plone
+aurora/acceptance
+aurora/playwright-report
+aurora/test-results
+aurora/core
 
 # Logs
 **/*.log

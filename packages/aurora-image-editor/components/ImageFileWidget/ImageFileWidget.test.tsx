@@ -3,15 +3,41 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createFormStore, FormProvider, type FormApi } from '@plone/helpers';
 import { WidgetContextProvider } from '@plone/cmsui/components/Form/WidgetContext';
-import type { FileValue } from '@plone/cmsui/components/FileWidget/FileWidget';
+import type {
+  FileValue,
+  FileWidgetProps,
+} from '@plone/cmsui/components/FileWidget/FileWidget';
 import { DesignWidget } from '../DesignWidget/DesignWidget';
 import { ImageFileWidget } from './ImageFileWidget';
+import type { ImageEditorDialogProps } from '../ImageEditorDialog/ImageEditorDialog';
+import type { Design } from '@plone-collective/image-editor-core';
+
+// The schema of an Image's `image` field, as far as the widget reads it.
+const IMAGE_SCHEMA = { factory: 'Image' } as FileWidgetProps['schema'];
 
 const dialogProps = vi.fn();
 
+// The layers the stand-in editor saves.
+const SAVED_DESIGN: Design = {
+  version: 1,
+  width: 1,
+  height: 1,
+  layers: [
+    {
+      id: 'l1',
+      type: 'shape',
+      shape: 'rectangle',
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 1,
+    },
+  ],
+};
+
 // The editor itself: a stand-in that saves at once.
 vi.mock('../ImageEditorDialog/ImageEditorDialog', () => ({
-  default: (props: any) => {
+  default: (props: ImageEditorDialogProps) => {
     dialogProps(props);
     return (
       <button
@@ -24,7 +50,7 @@ vi.mock('../ImageEditorDialog/ImageEditorDialog', () => ({
               'content-type': 'image/png',
               filename: 'photo.png',
             },
-            { version: 1, width: 1, height: 1, layers: [{ id: 'l1' }] },
+            SAVED_DESIGN,
           )
         }
       >
@@ -67,7 +93,7 @@ function renderWidget({
           value={value}
           onChange={onChange}
           disabled={disabled}
-          schema={{ factory: 'Image' } as any}
+          schema={IMAGE_SCHEMA}
         />
       </WidgetContextProvider>
     </FormProvider>,
@@ -118,12 +144,7 @@ describe('ImageFileWidget', () => {
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ data: 'BB==', filename: 'photo.png' }),
     );
-    expect(form.getValues().image_design).toEqual({
-      version: 1,
-      width: 1,
-      height: 1,
-      layers: [{ id: 'l1' }],
-    });
+    expect(form.getValues().image_design).toEqual(SAVED_DESIGN);
     expect(screen.queryByRole('button', { name: 'Save the edit' })).toBeNull();
   });
 
@@ -159,7 +180,7 @@ describe('ImageFileWidget', () => {
           label="Image"
           value={{ ...PHOTO, download: undefined, data: 'AA==' }}
           onChange={onChange}
-          schema={{ factory: 'Image' } as any}
+          schema={IMAGE_SCHEMA}
         />
         <DesignWidget name="image_design" value={null} onChange={vi.fn()} />
       </FormProvider>,

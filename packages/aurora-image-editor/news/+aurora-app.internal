@@ -1,0 +1,1 @@
+Developed the add-on in the Plone Aurora app of this repository instead of an Aurora checkout, closed the ranges of its Plone peer dependencies below the next major version, and replaced the `any` types. @Humanaice

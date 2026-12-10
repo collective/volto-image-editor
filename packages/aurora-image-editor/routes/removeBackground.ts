@@ -8,6 +8,12 @@ import { ploneClientContext } from '@plone/aurora/app/middleware.server';
  * that content. Its errors (503 when it is off, 413 when the image is too
  * large) are passed on.
  */
+/** What the Plone client throws when the backend answers with an error. */
+type ClientError = {
+  status?: unknown;
+  data?: { message?: string; error?: { message?: string } };
+};
+
 export async function action({
   params,
   request,
@@ -36,13 +42,14 @@ export async function action({
       image: body.image,
     });
     return Response.json(data);
-  } catch (error: any) {
-    const status = Number(error?.status);
+  } catch (error) {
+    const failure = error as ClientError | null;
+    const status = Number(failure?.status);
     return Response.json(
       {
         message:
-          error?.data?.error?.message ||
-          error?.data?.message ||
+          failure?.data?.error?.message ||
+          failure?.data?.message ||
           'Could not remove the background',
       },
       { status: status >= 400 && status < 600 ? status : 502 },

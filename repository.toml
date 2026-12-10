@@ -24,6 +24,12 @@ type = "node-volto"
 path = "volto"
 changelog_package = "@plone-collective/volto-image-editor"
 
+[[component]]
+name = "aurora"
+type = "node-aurora"
+path = "aurora"
+changelog_package = "@plone-collective/aurora-image-editor"
+
 [[package]]
 type = "python-plone"
 name = "collective.imageeditor"
@@ -51,13 +57,26 @@ components = ["volto"]
 mode = "trusted"
 
 [[package]]
+type = "node-aurora"
+name = "@plone-collective/aurora-image-editor"
+path = "packages/aurora-image-editor"
+code_path = "."
+changelog = "packages/aurora-image-editor/CHANGELOG.md"
+towncrier.settings = "packages/aurora-image-editor/towncrier.toml"
+components = ["aurora"]
+
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"
+
+[[package]]
 type = "node"
 name = "@plone-collective/image-editor-core"
 path = "packages/image-editor-core"
 code_path = "src"
 changelog = "packages/image-editor-core/CHANGELOG.md"
 towncrier.settings = "packages/image-editor-core/towncrier.toml"
-components = ["volto"]
+components = ["volto", "aurora"]
 
 [package.publishing]
 # Use trusted publishing for this package

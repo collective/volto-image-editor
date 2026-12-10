@@ -18,7 +18,7 @@
   "homepage": "https://github.com/collective/volto-image-editor#readme",
   "repository": {
     "type": "git",
-    "url": "git@github.com:collective/volto-image-editor",
+    "url": "git+https://github.com/collective/volto-image-editor.git",
     "directory": "packages/aurora-image-editor"
   },
   "bugs": {
@@ -47,15 +47,15 @@
     "check:ts": "tsc --project tsconfig.check.json"
   },
   "dependencies": {
-    "@plone-collective/image-editor-core": "^2.0.0-alpha.0"
+    "@plone-collective/image-editor-core": "workspace:^"
   },
   "peerDependencies": {
-    "@plone/aurora": ">=1.0.0-alpha.24",
-    "@plone/client": ">=2.0.0-alpha.11",
-    "@plone/cmsui": ">=1.0.0-alpha.17",
-    "@plone/helpers": ">=2.0.0-alpha.12",
-    "@plone/quanta": ">=1.0.0-alpha.5",
-    "@plone/registry": ">=4.0.0-alpha.8",
+    "@plone/aurora": ">=1.0.0-alpha.24 <2",
+    "@plone/client": ">=2.0.0-alpha.11 <3",
+    "@plone/cmsui": ">=1.0.0-alpha.17 <2",
+    "@plone/helpers": ">=2.0.0-alpha.12 <3",
+    "@plone/quanta": ">=1.0.0-alpha.5 <2",
+    "@plone/registry": ">=4.0.0-alpha.8 <5",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-i18next": ">=15.4.1",
@@ -72,6 +72,7 @@
     "i18next": "catalog:",
     "jest-axe": "^8.0.0",
     "jsdom": "^28.1.0",
+    "react-i18next": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

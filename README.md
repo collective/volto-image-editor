@@ -146,6 +146,7 @@ The repository is a monorepo, managed with [repoplone](https://pypi.org/project/
 | --- | --- |
 | `packages/` | The packages: `image-editor-core`, `volto-image-editor`, and `aurora-image-editor`. |
 | `volto/` | The Volto app that develops the Volto add-on and the core: its own pnpm workspace, with Volto 19 checked out in `volto/core` by `mrs-developer`. |
+| `aurora/` | The Plone Aurora app that develops the Aurora add-on: its own pnpm workspace, with React 19 and the released Aurora packages. |
 | `backend/` | The backend add-on, `collective.imageeditor`, with its own virtual environment. |
 
 The root `Makefile` runs the targets of each folder: `make help` lists them.
@@ -163,7 +164,7 @@ The root `Makefile` runs the targets of each folder: `make help` lists them.
 ```shell
 git clone https://github.com/collective/volto-image-editor.git
 cd volto-image-editor
-make install                 # the backend add-on, in backend/.venv, and the Volto app, with the core's build
+make install                 # the backend add-on in backend/.venv, and the Volto and Aurora apps, with the core's build
 ```
 
 ### 🚦 Start developing
@@ -172,16 +173,18 @@ make install                 # the backend add-on, in backend/.venv, and the Vol
 make backend-create-site     # once: a site at http://localhost:8080/Plone (admin/admin)
 make backend-start           # the backend, with collective.imageeditor
 make volto-start             # Volto at http://localhost:3000
+make aurora-start            # Plone Aurora at http://localhost:3100
 pnpm -C volto dev:core       # rebuilds the core when it changes
 ```
 
 ### ✅ Checks
 
 ```shell
-make lint                    # the backend's lint, and ESLint, Prettier, Stylelint and tsc in the Volto app
+make lint                    # the backend's lint, and ESLint, Prettier and Stylelint in both apps (and tsc in the Volto app)
 make format
-make test                    # the backend's tests, and the core's and the Volto add-on's unit tests
-make i18n                    # the Volto add-on's messages
+make test                    # the backend's tests, and the unit tests of the core and both add-ons
+make i18n                    # the Volto add-on's messages, and a check of the Aurora add-on's
+make -C aurora typecheck     # tsc on the Aurora app and add-on
 make storybook-start         # the editor's stories, on port 6006
 ```
 
@@ -197,6 +200,8 @@ make -C volto install-acceptance  # the Playwright browser
 make acceptance-backend-start     # a Plone acceptance backend on port 55001
 make acceptance-volto-dev-start
 make acceptance-volto-test        # or make -C volto ci-acceptance-test, headless
+make acceptance-aurora-dev-start  # the same, for Plone Aurora on port 3100
+make acceptance-aurora-test
 ```
 
 ## 📄 License

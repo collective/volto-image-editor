@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import config from '@plone/registry';
+import type { ImageEditorProps } from '@plone-collective/image-editor-core';
 import ImageEditorDialog, {
   base64Size,
   fileFromDataUrl,
@@ -17,7 +18,7 @@ vi.mock('@plone-collective/image-editor-core', async (importOriginal) => {
     >();
   return {
     ...core,
-    ImageEditor: (props: any) => {
+    ImageEditor: (props: ImageEditorProps) => {
       editorProps(props);
       return <p>The editor</p>;
     },

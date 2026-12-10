@@ -1,0 +1,1 @@
+Fixed the untranslated texts of the add-on in a production build: it uses the react-i18next of Plone Aurora, from its catalog, instead of a newer copy of its own. @Humanaice

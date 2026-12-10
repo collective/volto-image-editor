@@ -30,6 +30,25 @@ jobs:
       contents: read
       packages: write
 
+  aurora:
+    uses: ./.github/workflows/frontend.yml
+    needs:
+        - config
+    with:
+        name: Aurora
+        base-tag: ${{ needs.config.outputs.base-tag }}
+        image-name-prefix: ${{ needs.config.outputs.image-name-prefix }}
+        image-name-suffix: aurora
+        node-version: ${{ needs.config.outputs.node-version }}
+        build-args: |
+          AURORA_VERSION=${{ needs.config.outputs.aurora-version }}
+        working-directory: aurora
+        frontend-url: http://localhost:3100
+    if: ${{ needs.config.outputs.aurora == 'true' }}
+    permissions:
+      contents: read
+      packages: write
+
   storybook:
     name: "Storybook"
     uses: plone/meta/.github/workflows/frontend-storybook.yml@2.x
@@ -50,6 +69,7 @@ jobs:
     needs:
       - config
       - volto
+      - aurora
       - storybook
     steps:
       - name: Write report
@@ -59,4 +79,5 @@ jobs:
           echo '| --- | --- |' >> $GITHUB_STEP_SUMMARY
           echo '| config | ${{ needs.config.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| volto | ${{ needs.volto.result }} |' >> $GITHUB_STEP_SUMMARY
+          echo '| aurora | ${{ needs.aurora.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| storybook | ${{ needs.storybook.result }} |' >> $GITHUB_STEP_SUMMARY

@@ -3,9 +3,15 @@ import { render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { createFormStore, FormProvider } from '@plone/helpers';
 import { WidgetContextProvider } from '@plone/cmsui/components/Form/WidgetContext';
-import type { FileValue } from '@plone/cmsui/components/FileWidget/FileWidget';
+import type {
+  FileValue,
+  FileWidgetProps,
+} from '@plone/cmsui/components/FileWidget/FileWidget';
 import { DesignWidget } from './components/DesignWidget/DesignWidget';
 import { ImageFileWidget } from './components/ImageFileWidget/ImageFileWidget';
+
+// The schema of an Image's `image` field, as far as the widget reads it.
+const IMAGE_SCHEMA = { factory: 'Image' } as FileWidgetProps['schema'];
 
 const PHOTO: FileValue = {
   'content-type': 'image/jpeg',
@@ -33,7 +39,7 @@ function renderImageWidget(value: FileValue | null) {
           label="Image"
           value={value}
           onChange={vi.fn()}
-          schema={{ factory: 'Image' } as any}
+          schema={IMAGE_SCHEMA}
         />
         <DesignWidget
           name="image_design"
