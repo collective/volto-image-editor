@@ -62,6 +62,9 @@ const defaultRazzleOptions = {
 };
 
 module.exports = {
+  // The Volto add-on's stories. The core's stories and the guides are in the
+  // Aurora app's Storybook, which shows this one as a reference: see
+  // "Working on this Storybook" there.
   stories: [
     // One base folder per package: a wildcard folder makes webpack scan
     // every package's node_modules.

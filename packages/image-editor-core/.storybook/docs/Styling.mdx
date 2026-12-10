@@ -1,0 +1,53 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Styling" />
+
+# Styling
+
+The editor's styles are the core's, `@plone-collective/image-editor-core/styles.css`, in plain CSS.
+Each add-on loads them when the editor opens, not before.
+
+## The custom properties
+
+The colours, sizes and font of the editor are custom properties on `.ie-editor`, the editor's dialog.
+The core's defaults follow Volto's CMS UI.
+
+| Custom property | Default | What it sets |
+| --- | --- | --- |
+| `--ie-bg` | `#f4f5f7` | The background of the dialog, around the canvas. |
+| `--ie-panel-bg` | `#ffffff` | The background of the panels and the toolbar. |
+| `--ie-border` | `#d0d4da` | The borders. |
+| `--ie-text` | `#1f2328` | The text. |
+| `--ie-muted` | `#5c6370` | The secondary text, such as help. |
+| `--ie-accent` | `#007eb1` | The primary button, the selection and the active tools. |
+| `--ie-accent-text` | `#ffffff` | The text on `--ie-accent`. |
+| `--ie-accent-soft` | `#e5f2f7` | The background of the selected layer and of pressed buttons. |
+| `--ie-accent-strong` | `#005a80` | The accent as text on `--ie-accent-soft`, at 4.5:1 or more. |
+| `--ie-danger` | `#b3261e` | Errors, and the delete button. |
+| `--ie-warning-bg` | `#fff8e1` | The background of warnings. |
+| `--ie-guide` | `#e0367a` | The guides that show while a layer moves. |
+| `--ie-focus` | `#007eb1` | The focus ring. |
+| `--ie-checker` | `#e3e6ea` | The checkerboard behind a transparent canvas. |
+| `--ie-radius` | `4px` | The corners of the buttons, fields and panels. |
+| `--ie-gap` | `0.75rem` | The space between the parts of the dialog. |
+| `--ie-font` | `inherit` | The font of the editor's interface. |
+| `--ie-side-width` | `22rem` | The width of the properties panel. |
+| `--ie-layers-width` | `18rem` | The width of the layers panel. |
+
+To restyle the editor for a site, set them on `.ie-editor`, in a stylesheet loaded after the core's.
+Keep the contrast of each text on its background at 4.5:1 or more, and of `--ie-focus` on the backgrounds at 3:1 or more.
+
+## In Plone Aurora
+
+The Aurora add-on's `styles/editor.css` maps the custom properties to the colours of Quanta, the CMS UI's design system, such as `--quanta-sapphire` for the accent and `--quanta-snow` for the background.
+It loads with the editor, after the core's stylesheet, and also styles Quanta's color picker: the classes `image-editor-color-*`.
+
+The site's theme, such as Agave, doesn't change the editor: it belongs to the CMS UI.
+The **Theme** menu of the toolbar switches it, to check that it doesn't.
+
+The add-on's `styles/cmsui.css` styles the **Edit image** button below the file widget, `.image-editor-file-widget`, and the widget of the layers, `.image-editor-design-widget`.
+
+## In Volto
+
+The Volto add-on loads the core's stylesheet with the editor, and keeps the core's defaults, which follow Volto's CMS UI.
+A Volto theme sets the custom properties on `.ie-editor` as any add-on's styles, in its own `.less` or `.css`.

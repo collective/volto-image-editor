@@ -39,6 +39,7 @@
     "styles",
     "!**/*.test.ts",
     "!**/*.test.tsx",
+    "!**/*.stories.tsx",
     "README.md",
     "CHANGELOG.md"
   ],

@@ -1,0 +1,1 @@
+Kept the default of a setting that the host gives as `undefined`, such as the fonts of a site that lists none: adding a text failed. @Humanaice

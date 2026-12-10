@@ -21,6 +21,35 @@ module.exports = {
   rules: {
     'import/no-unresolved': 1,
   },
+  overrides: [
+    {
+      // Stories import Storybook's test helpers from their package's
+      // `.storybook/test` module only, so their play functions survive a
+      // Storybook upgrade: see "Working on this Storybook", in the guides of
+      // the Aurora app's Storybook.
+      files: ['**/*.stories.@(js|jsx|ts|tsx)'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [
+              'storybook/test',
+              '@storybook/test',
+              '@storybook/jest',
+              '@storybook/testing-library',
+              '@testing-library/dom',
+              '@testing-library/react',
+              '@testing-library/user-event',
+            ].map((name) => ({
+              name,
+              message:
+                "Import `expect`, `fn` and `within` from the package's `.storybook/test` module, and take `canvas` and `userEvent` from the play function's context.",
+            })),
+          },
+        ],
+      },
+    },
+  ],
   settings: {
     'import/resolver': {
       alias: {

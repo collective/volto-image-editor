@@ -61,7 +61,8 @@ export function QuantaColorPicker({
 
   const change = (next: Color) => {
     setColor(next.toFormat('hsb'));
-    onChange(next.toString('hex'));
+    // `#rrggbb`, as the editor's colors are: React Aria writes it in capitals.
+    onChange(next.toString('hex').toLowerCase());
   };
 
   return (

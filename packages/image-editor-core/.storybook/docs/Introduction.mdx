@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# volto-image-editor frontend
+
+This Storybook is for developers who change or style the image editor of volto-image-editor: in a site's theme, in an add-on of their own, or in volto-image-editor itself.
+
+## Three packages, two Storybooks
+
+| Package | What it holds | In the sidebar |
+| --- | --- | --- |
+| `@plone-collective/image-editor-core` | The editor: its dialog, canvas, panels, color picker, rendering and translations, shared by both add-ons. | **Core** |
+| `@plone-collective/volto-image-editor` | The editor in Volto's image fields, with Plone's color picker. | **Volto add-on** |
+| `@plone-collective/aurora-image-editor` | The editor in Plone Aurora's image fields, in Quanta's colours, with Quanta's color picker. | **Aurora add-on** |
+
+This Storybook is the Aurora app's, in `aurora/`: it has the guides, the core's stories, and the Aurora add-on's.
+The Volto add-on's stories build in the Volto app's Storybook, in `volto/`, with Volto's tools, and this Storybook shows them in its sidebar.
+Both use the same pictures and designs, and the same story names, so you can compare the editor in Volto and in Aurora.
+
+## The editor
+
+The editor opens in a modal dialog, from an **Edit image** button below an image field.
+It edits the image as layers: pictures, text and shapes on a canvas, with crop, filters, masks and the removal of a background.
+It saves the flattened image in the field, and, for the main image of an Image, the layers in its `image_design` field, to edit them again.
+Both add-ons save the same image and the same design, so an image edited in one frontend opens the same in the other.
+
+## Where to make a change
+
+| You want to | Change it in |
+| --- | --- |
+| Restyle the editor for one site | The site's theme: see [Styling](?path=/docs/guides-styling--docs). |
+| Translate the editor, or add a language | The core's catalogs: see [Languages](?path=/docs/guides-languages--docs). |
+| Change volto-image-editor itself | The core for what both frontends share, an add-on for the rest: see [Working on this Storybook](?path=/docs/guides-working-on-this-storybook--docs). |
+
+The core knows neither Volto nor Aurora: each add-on passes it what it needs as props, such as its settings, its services, its language and its color picker.
+A change to the core changes both frontends; check the stories of both add-ons.

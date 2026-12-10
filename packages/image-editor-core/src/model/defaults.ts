@@ -61,16 +61,24 @@ export const DEFAULT_SETTINGS: EditorSettings = {
 };
 
 /** The settings, with a partial override from the host or the site. */
+/** The entries of an object that have a value. */
+const defined = <T extends object>(input: T | undefined): Partial<T> =>
+  Object.fromEntries(
+    Object.entries(input ?? {}).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
+
 export function mergeSettings(
   ...overrides: Array<EditorSettingsInput | undefined | null>
 ): EditorSettings {
   let settings = DEFAULT_SETTINGS;
   for (const override of overrides) {
     if (!override) continue;
+    // A setting given as `undefined` keeps the value before it, as a host's
+    // settings leave out what the site doesn't set.
     settings = {
       ...settings,
-      ...override,
-      tools: { ...settings.tools, ...override.tools },
+      ...defined(override),
+      tools: { ...settings.tools, ...defined(override.tools) },
     };
   }
   return settings;

@@ -90,6 +90,19 @@ make test       # Unit tests of the add-on
 
 Plone Aurora has no message extraction: the translations of the add-on are in `../packages/aurora-image-editor/locales/<language>/common.json`.
 
+## Storybook
+
+The app's Storybook has the guides, the stories of the core in `../packages/image-editor-core`, and those of the add-on:
+
+```shell
+make storybook-start    # Start Storybook on http://localhost:6106
+make storybook-build    # Build Storybook in .storybook-build
+make storybook-test     # Test every story of the build (render, play functions, accessibility)
+```
+
+`make storybook-start` in the repository's root also starts the Volto app's Storybook, and shows it in this one as a reference.
+See "Working on this Storybook" in its guides.
+
 ## Acceptance tests
 
 The acceptance tests in `acceptance/tests` use [Playwright](https://playwright.dev/).

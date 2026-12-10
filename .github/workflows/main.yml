@@ -51,13 +51,12 @@ jobs:
 
   storybook:
     name: "Storybook"
-    uses: plone/meta/.github/workflows/frontend-storybook.yml@2.x
+    uses: ./.github/workflows/storybook.yml
     needs:
       - config
     if: ${{ needs.config.outputs.storybook == 'true' }}
     with:
       node-version: ${{ needs.config.outputs.node-version }}
-      working-directory: volto
       deploy: ${{ needs.config.outputs.storybook-deploy == 'true' }}
     permissions:
       contents: write

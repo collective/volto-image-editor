@@ -1,0 +1,47 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Accessibility" />
+
+# Accessibility
+
+Every story passes the checks of the **Accessibility** panel, and the stories' tests fail on any violation: see [Working on this Storybook](?path=/docs/guides-working-on-this-storybook--docs).
+
+## The dialog
+
+The editor is a native modal `<dialog>`: the browser keeps the focus in it, makes the page behind it inert, and closes it with <kbd>Escape</kbd>, which cancels the edit.
+The color pickers open in the dialog, in the browser's top layer, so they can be used.
+The editor announces what the keyboard does, such as a layer's new position, in a live region.
+
+## The keyboard
+
+On the canvas, with a layer selected:
+
+| Keys | What they do |
+| --- | --- |
+| The arrows | Move the layer by one pixel, or ten with <kbd>Shift</kbd>. |
+| <kbd>Delete</kbd>, <kbd>Backspace</kbd> | Delete the layer. |
+| <kbd>Ctrl</kbd>+<kbd>D</kbd> | Duplicate the layer. |
+| <kbd>Ctrl</kbd>+<kbd>]</kbd>, <kbd>Ctrl</kbd>+<kbd>[</kbd> | Bring the layer forward, and send it backward. |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | Undo, and redo, also <kbd>Ctrl</kbd>+<kbd>Y</kbd>: <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd> on a Mac. |
+| <kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd> | Zoom in, zoom out, and fit the canvas in the dialog. |
+
+In the layers panel, each layer is a button that selects it, with buttons to move it up and down, hide it and lock it: <kbd>Alt</kbd>+<kbd>↑</kbd> and <kbd>Alt</kbd>+<kbd>↓</kbd> move the selected one.
+The crop frame and the mask brushes have their own keys, which the editor announces when they start.
+
+## The color pickers
+
+Each frontend's picker is a button with the colour and its hex code as its name, such as **Color: #007eb1**, which opens:
+
+- the palette of the site, as buttons, or Quanta's swatches in Aurora;
+- an area for the saturation and the brightness, and a slider for the hue, which work with the arrows;
+- a field for the hex code.
+
+## The add-ons
+
+- The **Edit image** button below an image field says that it opens a dialog, and shows only for the images the editor opens: PNG, JPEG, WebP and GIF.
+- The widget of the layers says how many layers the image keeps, and its **Forget the layers** button says what it does.
+
+## Known issue: the size of a file in the CMS UI
+
+Plone Aurora's file widget, which the add-on's image widget wraps, shows the size of the file in a grey at 4:1 on its background, below the 4.5:1 that WCAG asks for normal text.
+The stories of the widgets don't check the contrast until the CMS UI changes it: their `a11y` parameter turns that one rule off for them.

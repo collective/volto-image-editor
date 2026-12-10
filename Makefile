@@ -210,10 +210,29 @@ acceptance-aurora-test: ## Start the Aurora acceptance tests (Playwright) in int
 ############################################
 # Storybook
 ############################################
+# The Aurora app's Storybook shows the Volto app's as a reference: one
+# Storybook for the core and both add-ons. Each builds with its own app's
+# Storybook, bundler and React. See "Working on this Storybook" in its guides.
+STORYBOOK_BUILD_DIR := $(CURRENT_DIR)/.storybook-build
+VOLTO_STORYBOOK_PORT := 6006
+
 .PHONY: storybook-start
-storybook-start: ## Start the Volto app's Storybook on port 6006
-	$(MAKE) -C "./volto/" storybook-start
+storybook-start: ## Start the Storybooks of both apps, and open the Aurora app's, on port 6106, which shows the Volto app's
+	@echo "$(GREEN)==> Start the Volto app's Storybook, then the Aurora app's$(RESET)"
+	trap 'kill $$(jobs -p) 2> /dev/null || true' EXIT
+	$(MAKE) -C "./volto/" storybook-start STORYBOOK_ARGS="--ci --no-open" > /dev/null &
+	# The Aurora app's Storybook checks its reference when it starts.
+	echo "Waiting for the Volto app's Storybook on port $(VOLTO_STORYBOOK_PORT)"
+	timeout 900 bash -c 'until curl -sf http://localhost:$(VOLTO_STORYBOOK_PORT)/index.json > /dev/null; do sleep 3; done'
+	VOLTO_STORYBOOK_URL=http://localhost:$(VOLTO_STORYBOOK_PORT) $(MAKE) -C "./aurora/" storybook-start
 
 .PHONY: storybook-build
-storybook-build: ## Build the Volto app's Storybook in .storybook-build
-	$(MAKE) -C "./volto/" storybook-build STORYBOOK_BUILD_DIR=$(CURRENT_DIR)/.storybook-build
+storybook-build: ## Build the Storybooks of both apps, composed, in .storybook-build
+	@echo "$(GREEN)==> Build the Storybooks of both apps$(RESET)"
+	rm -rf $(STORYBOOK_BUILD_DIR)
+	VOLTO_STORYBOOK_URL=./volto $(MAKE) -C "./aurora/" storybook-build STORYBOOK_BUILD_DIR=$(STORYBOOK_BUILD_DIR)
+	$(MAKE) -C "./volto/" storybook-build STORYBOOK_BUILD_DIR=$(STORYBOOK_BUILD_DIR)/volto
+
+.PHONY: storybook-test
+storybook-test: ## Test every story of both Storybooks, built in .storybook-build (render, play function, accessibility)
+	$(MAKE) -C "./aurora/" storybook-test STORYBOOK_BUILD_DIR=$(STORYBOOK_BUILD_DIR)

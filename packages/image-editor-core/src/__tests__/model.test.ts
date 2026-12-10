@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_SETTINGS,
   designFromImage,
   emptyDesign,
   mergeSettings,
@@ -213,6 +214,15 @@ describe('layers', () => {
     expect(settings.tools.crop).toBe(false);
     expect(settings.tools.text).toBe(true);
     expect(settings.maxCanvasSize).toBe(10);
+  });
+
+  it('keeps a setting given as undefined', () => {
+    const settings = mergeSettings({
+      fonts: undefined,
+      tools: { crop: undefined },
+    });
+    expect(settings.fonts).toEqual(DEFAULT_SETTINGS.fonts);
+    expect(settings.tools.crop).toBe(true);
   });
 });
 

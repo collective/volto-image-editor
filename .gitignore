@@ -4,7 +4,7 @@ node_modules
 /public
 *.mo
 .*_cache
-# The Storybook of the Volto app, built by `make storybook-build`
+# The Storybooks of both apps, built by `make storybook-build`
 /.storybook-build/
 packages/image-editor-core/dist
 

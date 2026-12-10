@@ -185,8 +185,13 @@ make format
 make test                    # the backend's tests, and the unit tests of the core and both add-ons
 make i18n                    # the Volto add-on's messages, and a check of the Aurora add-on's
 make -C aurora typecheck     # tsc on the Aurora app and add-on
-make storybook-start         # the editor's stories, on port 6006
+make storybook-start         # both apps' Storybooks, composed, on port 6106
+make storybook-build         # both, composed, in .storybook-build
+make storybook-test          # every story of the build: render, play functions, accessibility
 ```
+
+The Storybook is the Aurora app's: the guides, the core's stories and the Aurora add-on's, with the Volto app's Storybook shown in it as a reference.
+See its guide **Working on this Storybook**.
 
 The core's own texts are in `packages/image-editor-core/src/i18n/locales/`, one JSON file per language; a unit test checks that every language has every message.
 

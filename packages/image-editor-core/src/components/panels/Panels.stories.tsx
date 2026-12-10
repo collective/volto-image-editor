@@ -1,64 +1,32 @@
 import { useState } from 'react';
-import {
-  DEFAULT_SETTINGS,
-  LayersPanel,
-  PropertiesPanel,
-  Toolbar,
-} from '@plone-collective/image-editor-core';
-import type {
-  Design,
-  Layer,
-  MaskSession,
-  OutputOptions,
-} from '@plone-collective/image-editor-core';
-import '@plone-collective/image-editor-core/styles.css';
-
-const SAMPLE_LAYERS: Layer[] = [
-  {
-    id: 'bg',
-    type: 'shape',
-    shape: 'rectangle',
-    name: 'Background band',
-    x: 0,
-    y: 0,
-    width: 800,
-    height: 450,
-    fill: '#0a5ca8',
-  },
-  {
-    id: 'star',
-    type: 'shape',
-    shape: 'star',
-    name: 'Highlight star',
-    x: 560,
-    y: 40,
-    width: 140,
-    height: 140,
-    fill: '#f29f05',
-  },
-  {
-    id: 'title',
-    type: 'text',
-    name: 'Headline',
-    x: 60,
-    y: 160,
-    width: 480,
-    height: 90,
-    text: 'Plone Layered Editor',
-    fontSize: 44,
-    bold: true,
-    color: '#ffffff',
-  },
-];
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import LayersPanel from './LayersPanel';
+import PropertiesPanel from './PropertiesPanel';
+import type { OutputOptions } from './PropertiesPanel';
+import Toolbar from './Toolbar';
+import { DEFAULT_SETTINGS } from '../../model/defaults';
+import type { MaskSession } from '../../model/editorState';
+import type { Design, Layer } from '../../model/types';
+import { SAMPLE_LAYERS } from '../../../.storybook/fixtures';
+import { expect } from '../../../.storybook/test';
+import '../../styles.css';
 
 const meta = {
   title: 'Image Editor/Panels',
-  parameters: { layout: 'padded' },
-};
+  parameters: {
+    layout: 'padded',
+    docs: {
+      description: {
+        component:
+          "The editor's panels, alone: the layers, the properties of the selected layer, and the toolbar. The editor gives them its state; here each story does.",
+      },
+    },
+  },
+} satisfies Meta;
 
 export default meta;
 
-export const LayersReordering = () => {
+function LayersReorderingStory() {
   const [layers, setLayers] = useState<Layer[]>(SAMPLE_LAYERS);
   const [selection, setSelection] = useState<string | null>('title');
 
@@ -104,6 +72,22 @@ export const LayersReordering = () => {
       />
     </div>
   );
+}
+
+export const LayersReordering: StoryObj = {
+  render: () => <LayersReorderingStory />,
+  play: async ({ canvas, userEvent }) => {
+    const up = canvas.getByRole('button', { name: 'Move Highlight star up' });
+    await expect(up).toBeEnabled();
+    await userEvent.click(up);
+    // On top: the first row, which can't go higher.
+    await expect(canvas.getAllByRole('listitem')[0]).toHaveTextContent(
+      'Highlight star',
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Move Highlight star up' }),
+    ).toBeDisabled();
+  },
 };
 
 export const EmptyLayers = () => (
