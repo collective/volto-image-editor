@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -46,7 +46,3 @@ jobs:
 
       - name: Test
         run: make test-coverage
-
-      - name: News fragments
-        if: github.event_name == 'pull_request'
-        run: uvx towncrier check --compare-with origin/${{ github.base_ref }}

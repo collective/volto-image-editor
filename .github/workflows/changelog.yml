@@ -10,8 +10,9 @@ env:
 
 jobs:
   # `repoplone changelog check` reads the areas from repository.toml: one per
-  # package (collective.imageeditor, volto-image-editor, image-editor-core) and
-  # the repository itself. An area that changed needs a news fragment.
+  # package (collective.imageeditor, volto-image-editor, aurora-image-editor,
+  # image-editor-core) and the repository itself. An area that changed needs a
+  # news fragment.
   check:
     name: "Check for news fragments"
     # Dependabot pull requests, and those labeled "skip changelog", need no
