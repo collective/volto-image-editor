@@ -65,7 +65,7 @@ module.exports = {
   stories: [
     // One base folder per package: a wildcard folder makes webpack scan
     // every package's node_modules.
-    '../packages/volto-image-editor/src/**/*.@(mdx|stories.@(js|jsx|ts|tsx))',
+    '../../packages/volto-image-editor/src/**/*.@(mdx|stories.@(js|jsx|ts|tsx))',
   ],
   addons: [
     '@storybook/addon-links',

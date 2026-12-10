@@ -36,7 +36,7 @@ the acceptance backend):
 
 ## Running locally
 
-The first time, install the browser used by Playwright:
+Run these in the `volto/` folder. The first time, install the browser used by Playwright:
 
 ```shell
 make install-acceptance

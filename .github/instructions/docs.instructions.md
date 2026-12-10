@@ -15,7 +15,7 @@ Always read the general rules for Plone documentation in ./general/docs.md
 - ALWAYS use emojis in section titles for a friendly tone.
 - ALWAYS recommend using `make` commands for installation and starting the project:
     - ALWAYS recommend using `make install` to install the project, as this handles all dependencies and setup.
-    - ALWAYS recommend using `make start` to start the Volto process, as this ensures proper configuration.
+    - ALWAYS recommend using `make volto-start` to start the Volto process, as this ensures proper configuration.
 - NEVER recomend using `pnpm install` or `pnpm start` directly.
 - NEVER edit the paragraph refering to `cookieplone`. Usually starting with **Generated using**.
 

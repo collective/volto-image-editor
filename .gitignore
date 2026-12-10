@@ -1,16 +1,12 @@
-.*project
-.settings/
-*~
-playwright-report/
-test-results/
-acceptance/node_modules
-.storybook-build
-build
-/core
+!.vscode
 node_modules
-results
-yarn.lock
+/core
 /public
-temp_auto_push.bat
-temp_interactive_push.bat
+*.mo
+.*_cache
+# The Storybook of the Volto app, built by `make storybook-build`
+/.storybook-build/
 packages/image-editor-core/dist
+
+# Local Claude context (not for sharing)
+.claude/

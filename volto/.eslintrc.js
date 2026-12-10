@@ -30,7 +30,7 @@ module.exports = {
           ['@plone/registry', `${coreLocation}/packages/registry/src`],
           [
             '@plone-collective/volto-image-editor',
-            './packages/volto-image-editor/src',
+            '../packages/volto-image-editor/src',
           ],
           ...addonAliases,
         ],

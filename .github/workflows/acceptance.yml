@@ -1,15 +1,32 @@
 name: Acceptance tests
+
+# The Playwright acceptance tests of one frontend: the Volto app in `volto`,
+# or the Aurora app in `aurora`, against the acceptance backend.
 on:
   workflow_call:
     inputs:
+      name:
+        description: "Name of the frontend, for the job titles"
+        required: true
+        type: string
       node-version:
+        type: string
+        required: true
+      working-directory:
+        type: string
+        required: true
+      frontend-url:
+        description: "Address of the production frontend that the tests run against"
         type: string
         required: true
 
 jobs:
   acceptance:
-    name: Acceptance tests
+    name: "${{ inputs.name }}: Acceptance tests"
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
 
     steps:
       - name: Main checkout
@@ -17,6 +34,7 @@ jobs:
         with:
           persist-credentials: false
 
+      # The app's Makefile reads its settings with repoplone.
       - name: Setup uv
         uses: plone/meta/.github/actions/setup_uv@2.x
         with:
@@ -26,7 +44,7 @@ jobs:
         uses: plone/meta/.github/actions/setup_frontend@2.x
         with:
           node-version: ${{ inputs.node-version }}
-          working-directory: '.'
+          working-directory: ${{ inputs.working-directory }}
 
       - name: Install Playwright browsers
         run: make install-acceptance
@@ -34,13 +52,14 @@ jobs:
       - uses: JarvusInnovations/background-action@v2
         name: Start Servers
         with:
+          working-directory: ${{ inputs.working-directory }}
           run: |
             make ci-acceptance-backend-start &
             make acceptance-frontend-prod-start &
 
           wait-on: |
             http-get://localhost:55001/plone
-            http://localhost:3000
+            ${{ inputs.frontend-url }}
 
           tail: true # true = stderr,stdout
 
@@ -59,7 +78,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: playwright-acceptance-report
+          name: playwright-acceptance-report-${{ inputs.working-directory }}
           path: |
-            playwright-report
-            acceptance/results
+            ${{ inputs.working-directory }}/playwright-report
+            ${{ inputs.working-directory }}/acceptance/results

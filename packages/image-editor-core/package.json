@@ -18,7 +18,7 @@
   "homepage": "https://github.com/collective/volto-image-editor#readme",
   "repository": {
     "type": "git",
-    "url": "git@github.com:collective/volto-image-editor",
+    "url": "git+https://github.com/collective/volto-image-editor.git",
     "directory": "packages/image-editor-core"
   },
   "bugs": {

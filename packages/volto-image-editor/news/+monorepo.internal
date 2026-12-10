@@ -1,0 +1,1 @@
+Moved the Volto app that develops the add-on to `volto/`, and dropped release-it: repoplone releases the packages. @Humanaice

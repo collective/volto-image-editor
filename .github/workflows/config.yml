@@ -1,49 +1,111 @@
 name: "Compute Config variables"
 
+# The components (backend, volto), their versions, image names and watched
+# paths come from repository.toml, through `repoplone settings github-outputs`.
+
 on:
   workflow_call:
     inputs:
       node-version:
         required: false
         type: string
-        default: "24"
+        default: "24.x"
+      python-version:
+        required: false
+        type: string
+        default: "3.13"
     outputs:
+      backend:
+        description: "Flag reporting if we should run the backend jobs"
+        value: ${{ jobs.config.outputs.backend }}
+      volto:
+        description: "Flag reporting if we should run the Volto jobs"
+        value: ${{ jobs.config.outputs.volto }}
+      storybook:
+        description: "Flag reporting if we should build the Storybook"
+        value: ${{ jobs.config.outputs.storybook }}
+      storybook-deploy:
+        description: "Whether to deploy the Storybook or not"
+        value: ${{ jobs.config.outputs.storybook-deploy }}
       base-tag:
         description: "Base tag to be used when creating container images"
         value: ${{ jobs.config.outputs.base-tag }}
+      image-name-prefix:
+        description: "Image name prefix for container images"
+        value: ${{ jobs.config.outputs.image-name-prefix }}
       node-version:
         description: "Node version to be used"
         value: ${{ inputs.node-version }}
-      storybook-deploy:
-        description: "Whether to deploy storybook or not"
-        value: ${{ jobs.config.outputs.storybook-deploy }}
-      path-frontend:
-        description: "Path to the frontend package"
-        value: ${{ jobs.config.outputs.path-frontend }}
+      python-version:
+        description: "Python version to be used"
+        value: ${{ inputs.python-version }}
+      plone-version:
+        description: "Plone version of the backend component"
+        value: ${{ jobs.config.outputs.plone-version }}
+      volto-version:
+        description: "Volto version of the volto component"
+        value: ${{ jobs.config.outputs.volto-version }}
 
 jobs:
   config:
     runs-on: ubuntu-latest
     outputs:
-      base-tag: ${{ steps.vars.outputs.base-tag }}
-      node-version: ${{ inputs.node-version }}
+      backend: ${{ steps.filter.outputs.backend == 'true' || steps.filter.outputs.ci == 'true' }}
+      volto: ${{ steps.filter.outputs.volto == 'true' || steps.filter.outputs.ci == 'true' }}
+      storybook: ${{ steps.filter.outputs.storybook == 'true' || steps.filter.outputs.ci == 'true' }}
       storybook-deploy: ${{ steps.vars.outputs.storybook-deploy }}
-      path-frontend: ${{ steps.vars.outputs.path-frontend }}
+      base-tag: ${{ steps.vars.outputs.base-tag }}
+      image-name-prefix: ${{ steps.repoplone.outputs.image-name-prefix }}
+      plone-version: ${{ steps.repoplone.outputs.backend-version }}
+      volto-version: ${{ steps.repoplone.outputs.volto-volto-version }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Setup uv
+        uses: plone/meta/.github/actions/setup_uv@2.x
+        with:
+          python-version: ${{ inputs.python-version }}
+          working-directory: '.'
+
+      - name: Read the repository settings
+        id: repoplone
+        shell: bash
+        run: |
+          uvx --prerelease=allow repoplone settings github-outputs >> "$GITHUB_OUTPUT"
+
       - name: Compute several vars needed for the CI
         id: vars
+        shell: bash
         run: |
-          echo "base-tag=sha-$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-          echo "storybook-deploy=${{ github.event.repository.private == false }}" >> $GITHUB_OUTPUT
-          echo "path-frontend=packages/volto-image-editor" >> $GITHUB_OUTPUT
+          echo "base-tag=sha-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "storybook-deploy=${{ github.event.repository.private == false && github.ref == 'refs/heads/main' }}" >> "$GITHUB_OUTPUT"
+
+      # One filter per component, from repoplone (its folder and the folders
+      # of its packages), plus the folders no component owns.
+      - uses: dorny/paths-filter@v4.0.1
+        id: filter
+        with:
+          filters: |
+            ${{ steps.repoplone.outputs.paths-filter }}
+            ci:
+              - '.github/workflows/*'
+              - 'repository.toml'
+            storybook:
+              - 'volto/**'
+              - 'packages/**'
+              - '.github/workflows/storybook.yml'
 
       - name: Test vars
         run: |
           echo "base-tag: ${{ steps.vars.outputs.base-tag }}"
-          echo 'node-version: ${{ inputs.node-version }}'
+          echo 'image-name-prefix: ${{ steps.repoplone.outputs.image-name-prefix }}'
+          echo 'plone-version: ${{ steps.repoplone.outputs.backend-version }}'
+          echo 'volto-version: ${{ steps.repoplone.outputs.volto-volto-version }}'
           echo 'event-name: ${{ github.event_name }}'
+          echo 'Paths - backend: ${{ steps.filter.outputs.backend }}'
+          echo 'Paths - volto: ${{ steps.filter.outputs.volto }}'
+          echo 'Paths - ci: ${{ steps.filter.outputs.ci }}'
+          echo 'Paths - storybook: ${{ steps.filter.outputs.storybook }}'
           echo 'storybook-deploy: ${{ steps.vars.outputs.storybook-deploy }}'

@@ -17,7 +17,8 @@
   "homepage": "https://github.com/collective/volto-image-editor#readme",
   "repository": {
     "type": "git",
-    "url": "git@github.com:collective/volto-image-editor"
+    "url": "git+https://github.com/collective/volto-image-editor.git",
+    "directory": "packages/volto-image-editor"
   },
   "funding": {
     "type": "github",
@@ -31,16 +32,12 @@
   },
   "scripts": {
     "i18n": "rm -rf build/messages && NODE_ENV=production i18n --addon",
-    "dry-release": "release-it --dry-run",
-    "release": "release-it",
-    "release-major-alpha": "release-it major --preRelease=alpha",
-    "release-alpha": "release-it --preRelease=alpha",
     "typecheck": "tsc --noEmit -p tsconfig.dev.json",
     "test": "vitest"
   },
   "addons": [],
   "dependencies": {
-    "@plone-collective/image-editor-core": "workspace:*"
+    "@plone-collective/image-editor-core": "workspace:^"
   },
   "peerDependencies": {
     "@plone/components": "*",
@@ -50,16 +47,15 @@
   },
   "devDependencies": {
     "@plone/components": "workspace:*",
-    "@playwright/test": "^1.64.1",
     "@plone/registry": "workspace:*",
     "@plone/scripts": "workspace:*",
     "@plone/types": "workspace:*",
+    "@plone/volto": "workspace:*",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^20.2.5",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",
     "react-aria-components": "1.22.1",
-    "release-it": "^19.0.5",
     "typescript": "^5.7.3",
     "vitest": "^3.1.2"
   }

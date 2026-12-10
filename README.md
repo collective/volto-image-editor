@@ -140,14 +140,22 @@ The editor's colors and sizes are CSS custom properties on `.ie-editor`, such as
 
 ## 🛠️ Development
 
-Development uses pnpm workspaces and `mrs-developer`, with Volto 19.
+The repository is a monorepo, managed with [repoplone](https://pypi.org/project/repoplone/) and described in `repository.toml`:
+
+| Folder | What it is |
+| --- | --- |
+| `packages/` | The packages: `image-editor-core`, `volto-image-editor`, and `aurora-image-editor`. |
+| `volto/` | The Volto app that develops the Volto add-on and the core: its own pnpm workspace, with Volto 19 checked out in `volto/core` by `mrs-developer`. |
+| `backend/` | The backend add-on, `collective.imageeditor`, with its own virtual environment. |
+
+The root `Makefile` runs the targets of each folder: `make help` lists them.
 
 ### 📋 Prerequisites
 
 - An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
 - [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm), [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 22 or newer
-- [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make), [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
-- [uv](https://docs.astral.sh/uv/), for the backend
+- [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make), [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git), and [jq](https://jqlang.org/)
+- [uv](https://docs.astral.sh/uv/), for the backend and to read `repository.toml`
 - [Docker](https://docs.docker.com/get-started/get-docker/), for the acceptance backend (optional)
 
 ### 📦 Installation
@@ -155,39 +163,40 @@ Development uses pnpm workspaces and `mrs-developer`, with Volto 19.
 ```shell
 git clone https://github.com/collective/volto-image-editor.git
 cd volto-image-editor
-make install                 # Volto, the frontend packages, and the core's build
-make -C backend install      # the backend add-on, in backend/.venv
+make install                 # the backend add-on, in backend/.venv, and the Volto app, with the core's build
 ```
 
 ### 🚦 Start developing
 
 ```shell
-make -C backend create-site  # once: a site at http://localhost:8080/Plone (admin/admin)
-make -C backend start        # the backend, with collective.imageeditor
-make start                   # Volto at http://localhost:3000
-pnpm dev:core                # rebuilds the core when it changes
+make backend-create-site     # once: a site at http://localhost:8080/Plone (admin/admin)
+make backend-start           # the backend, with collective.imageeditor
+make volto-start             # Volto at http://localhost:3000
+pnpm -C volto dev:core       # rebuilds the core when it changes
 ```
 
 ### ✅ Checks
 
 ```shell
-make lint                    # ESLint, Prettier and Stylelint
+make lint                    # the backend's lint, and ESLint, Prettier, Stylelint and tsc in the Volto app
 make format
-make test                    # the core's and the Volto add-on's unit tests
+make test                    # the backend's tests, and the core's and the Volto add-on's unit tests
 make i18n                    # the Volto add-on's messages
 make storybook-start         # the editor's stories, on port 6006
-make -C backend lint test    # the backend's lint and tests (100% coverage)
 ```
 
 The core's own texts are in `packages/image-editor-core/src/i18n/locales/`, one JSON file per language; a unit test checks that every language has every message.
 
+Each change needs a news fragment in the `news/` folder of the package it changes, or in the root `news/` folder for the repository itself.
+`uvx --prerelease=allow repoplone changelog check` tells which are missing.
+
 ### 🧪 Acceptance tests
 
 ```shell
-make install-acceptance           # the Playwright browser
+make -C volto install-acceptance  # the Playwright browser
 make acceptance-backend-start     # a Plone acceptance backend on port 55001
-make acceptance-frontend-dev-start
-make acceptance-test              # or make ci-acceptance-test, headless
+make acceptance-volto-dev-start
+make acceptance-volto-test        # or make -C volto ci-acceptance-test, headless
 ```
 
 ## 📄 License
