@@ -1,6 +1,6 @@
 {
   "name": "@plone-collective/volto-image-editor",
-  "version": "1.3.0",
+  "version": "2.0.0-alpha.0",
   "description": "A layered, accessible image editor for Plone's Volto: images, text and shapes on a canvas, in the image fields of your content.",
   "main": "src/index.ts",
   "license": "MIT",

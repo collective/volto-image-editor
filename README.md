@@ -38,7 +38,7 @@ The editor has no runtime dependencies besides React: no cropper, canvas or icon
 
 ## 🧩 How it is made
 
-This repository holds four packages:
+This repository holds four packages, released together in the same version:
 
 | Package | What it is |
 | --- | --- |
@@ -208,6 +208,20 @@ make acceptance-volto-test        # or make -C volto ci-acceptance-test, headles
 make acceptance-aurora-dev-start  # the same, for Plone Aurora on port 3100
 make acceptance-aurora-test
 ```
+
+### 🚢 Releases
+
+The four packages share one version, in `version.txt`: `2.0.0a1` for the backend, `2.0.0-alpha.1` for the npm packages.
+A maintainer cuts a release with [repoplone](https://github.com/plone/repoplone), which sets that version in every package, builds the changelogs from the news fragments, tags the release and creates it on GitHub:
+
+```shell
+uvx repoplone@2.0.0a3 release --dry-run a   # the next alpha, without committing, tagging or publishing
+uvx repoplone@2.0.0a3 release a
+```
+
+Publishing the GitHub release runs the `release.yml` workflow, which publishes `collective.imageeditor` to PyPI, and the core and both add-ons to npm, the core first.
+Both registries use trusted publishing: each package needs a trusted publisher for this repository, the `release.yml` workflow and the `release` environment.
+A pre-release goes to the npm dist-tag named after it, such as `alpha`.
 
 ## 📄 License
 

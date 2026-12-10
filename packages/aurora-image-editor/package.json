@@ -1,6 +1,6 @@
 {
   "name": "@plone-collective/aurora-image-editor",
-  "version": "1.0.0-alpha.0",
+  "version": "2.0.0-alpha.0",
   "description": "A layered, accessible image editor for Plone Aurora: images, text and shapes on a canvas, in the image fields of your content.",
   "license": "MIT",
   "type": "module",

@@ -30,7 +30,7 @@ The add-on works without `collective.imageeditor`: the editor then uses its defa
 In a Plone Aurora project, add the package to the dependencies of the app (`apps/aurora/package.json` in the Aurora repository):
 
 ```json
-"@plone-collective/aurora-image-editor": "^1.0.0-alpha.0"
+"@plone-collective/aurora-image-editor": "^2.0.0-alpha.0"
 ```
 
 If the add-on is a package of the project's workspace (for example checked out with mrs-developer into `packages/`), use `"@plone-collective/aurora-image-editor": "workspace:*"` instead.
