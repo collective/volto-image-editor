@@ -6,6 +6,11 @@
       "layers_other": "Das Bild behält {{count}} Ebenen, um es erneut zu bearbeiten.",
       "forget": "Ebenen verwerfen",
       "forgetHelp": "Das Bild bleibt, wie es ist; der Editor beginnt beim nächsten Mal mit ihm."
+    },
+    "colorPicker": {
+      "hue": "Farbton",
+      "hex": "Hex",
+      "palette": "Palette"
     }
   }
 }

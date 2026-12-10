@@ -1,0 +1,107 @@
+/*
+ * The image editor in the colors of Quanta, the design system of Plone
+ * Aurora's CMS UI. Loaded with the editor, after the core's stylesheet, so
+ * these values win over the core's defaults, which follow Volto.
+ */
+.ie-editor {
+  --ie-bg: var(--quanta-snow);
+  --ie-panel-bg: var(--quanta-air);
+  --ie-border: var(--quanta-silver);
+  --ie-text: var(--quanta-denim);
+  --ie-muted: var(--quanta-iron);
+  --ie-accent: var(--quanta-sapphire);
+  --ie-accent-text: var(--quanta-air);
+  --ie-accent-soft: var(--quanta-arctic);
+  /* The accent as text on --ie-accent-soft: 7:1. */
+  --ie-accent-strong: var(--quanta-royal);
+  --ie-danger: var(--quanta-candy);
+  --ie-warning-bg: var(--quanta-cream);
+  --ie-focus: var(--quanta-sapphire);
+  --ie-checker: var(--quanta-smoke);
+  /* Quanta's buttons and fields: `rounded-md`. */
+  --ie-radius: 0.375rem;
+}
+
+/* The color picker: Quanta's button with the color and its hex value. */
+.image-editor-color-trigger {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ie-border);
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  gap: 0.5rem;
+}
+
+.image-editor-color-trigger__swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.image-editor-color-dialog {
+  display: flex;
+  /* Seven of Quanta's swatches (2rem, 0.25rem apart) and the padding. */
+  width: 17.5rem;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.image-editor-color-palette {
+  display: grid;
+  grid-template-columns: repeat(7, 2rem);
+}
+
+.image-editor-color-area {
+  width: 100%;
+  height: 8.5rem;
+  border-radius: var(--ie-radius);
+}
+
+.image-editor-color-slider__track {
+  width: 100%;
+  height: 1.25rem;
+  border-radius: var(--ie-radius);
+}
+
+.image-editor-color-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--quanta-air);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px var(--quanta-space),
+    inset 0 0 0 1px var(--quanta-space);
+}
+
+.image-editor-color-slider__track .image-editor-color-thumb {
+  top: 50%;
+}
+
+.image-editor-color-thumb[data-focus-visible] {
+  width: 1.5rem;
+  height: 1.5rem;
+  outline: 2px solid var(--quanta-sapphire);
+  outline-offset: 2px;
+}
+
+.image-editor-color-field {
+  display: flex;
+  flex-direction: column;
+  color: var(--quanta-iron);
+  font-size: 0.875rem;
+  gap: 0.25rem;
+}
+
+.image-editor-color-field input {
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--quanta-silver);
+  border-radius: var(--ie-radius);
+  background: var(--quanta-air);
+  color: var(--quanta-denim);
+  font-family: ui-monospace, monospace;
+}
+
+.image-editor-color-field input[data-focused] {
+  outline: 2px solid var(--quanta-sapphire);
+  outline-offset: 1px;
+}

@@ -19,6 +19,12 @@ import {
 } from '../../helpers/backend';
 import type { ServerSettings } from '../../helpers/backend';
 import '@plone-collective/image-editor-core/styles.css';
+// After the core's stylesheet, to give the editor Quanta's colors.
+import '../../styles/editor.css';
+import { QuantaColorPicker } from './QuantaColorPicker';
+
+/** The parts of the editor in Quanta, the design system of the CMS UI. */
+const EDITOR_COMPONENTS = { ColorPicker: QuantaColorPicker };
 
 export interface ImageEditorDialogProps {
   value: FileValue;
@@ -128,6 +134,7 @@ export default function ImageEditorDialog({
       locale={locale}
       settings={settings}
       services={services}
+      components={EDITOR_COMPONENTS}
       onCancel={onClose}
       onSave={async (result) => {
         const next = fileFromDataUrl(result.dataUrl, value.filename);

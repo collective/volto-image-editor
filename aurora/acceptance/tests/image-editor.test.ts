@@ -65,4 +65,33 @@ test.describe('Image editor', () => {
       page.getByRole('button', { name: 'Edit image' }),
     ).toBeVisible();
   });
+
+  test('text takes the color chosen in the Quanta color picker', async ({
+    page,
+  }) => {
+    await editNewImage(page);
+    await page.getByRole('button', { name: 'Edit image' }).click();
+    const dialog = page.locator('dialog.ie-editor');
+    await expect(dialog.locator('.ie-page')).toBeVisible();
+
+    await dialog.getByRole('button', { name: 'Add text' }).click();
+    await dialog.getByRole('button', { name: /^Color: #/ }).click();
+    // The picker's popover opens inside the editor's dialog.
+    const picker = dialog.getByRole('dialog', { name: 'Color' });
+    await expect(picker).toBeVisible();
+    await expectNoAccessibilityViolations(page, {
+      include: ['.image-editor-color-dialog'],
+    });
+
+    const hex = picker.getByRole('textbox', { name: 'Hex' });
+    await hex.fill('#d0220b');
+    await hex.press('Enter');
+    await expect(dialog.locator('.ie-layer-text svg text').first()).toHaveCSS(
+      'fill',
+      'rgb(208, 34, 11)',
+    );
+    await expect(
+      dialog.getByRole('button', { name: 'Color: #d0220b' }),
+    ).toBeVisible();
+  });
 });
