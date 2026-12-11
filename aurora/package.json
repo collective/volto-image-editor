@@ -38,7 +38,8 @@
     "@plone-collective/aurora-image-editor": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-router": "catalog:"
+    "react-router": "catalog:",
+    "remark-gfm": "catalog:"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",
@@ -64,7 +65,6 @@
     "globals": "catalog:",
     "playwright": "catalog:",
     "prettier": "catalog:",
-    "remark-gfm": "catalog:",
     "storybook": "catalog:",
     "stylelint": "catalog:",
     "stylelint-config-idiomatic-order": "catalog:",

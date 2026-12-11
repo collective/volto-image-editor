@@ -1,0 +1,1 @@
+The Aurora container image starts: `remark-gfm`, which the server bundle imports, is now a dependency of the Aurora app instead of a development dependency, so the production install keeps it. @Humanaice

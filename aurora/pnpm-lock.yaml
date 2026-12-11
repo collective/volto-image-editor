@@ -340,6 +340,9 @@ importers:
       react-router:
         specifier: 'catalog:'
         version: 8.5.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      remark-gfm:
+        specifier: 'catalog:'
+        version: 4.0.1(supports-color@7.2.0)
     devDependencies:
       '@axe-core/playwright':
         specifier: 'catalog:'
@@ -410,9 +413,6 @@ importers:
       prettier:
         specifier: 'catalog:'
         version: 3.10.2
-      remark-gfm:
-        specifier: 'catalog:'
-        version: 4.0.1(supports-color@7.2.0)
       storybook:
         specifier: 'catalog:'
         version: 10.4.0(@testing-library/dom@10.4.2)(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1)
