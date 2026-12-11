@@ -1,0 +1,1 @@
+Kept development paths out of the published package: its `tsconfig.json` maps only the add-on itself, as Volto applies the paths of an installed add-on to the site's build, and the paths into this repository's Volto are in `tsconfig.dev.json`. The package lists its `files`, so it no longer ships its stories, and it has a README again. @Humanaice

@@ -30,6 +30,19 @@
   "publishConfig": {
     "access": "public"
   },
+  "files": [
+    "src",
+    "!src/**/*.test.{js,jsx,ts,tsx}",
+    "!src/**/*.spec.{js,jsx,ts,tsx}",
+    "!src/**/*.stories.{js,jsx,ts,tsx}",
+    "!src/stories",
+    "!src/types",
+    "locales",
+    "razzle.extend.js",
+    "tsconfig.json",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "i18n": "rm -rf build/messages && NODE_ENV=production i18n --addon",
     "typecheck": "tsc --noEmit -p tsconfig.dev.json",
