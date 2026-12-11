@@ -112,7 +112,7 @@ make i18n          # the translations of this package have the same keys
 make test          # Vitest
 ```
 
-Edit an Image at `http://localhost:3100/@@edit/<path>`, in the **Metadata** tab.
+Edit an Image at `http://localhost:3100/@@edit/<path>`: an Image has no blocks, so its edit form shows its fields, with the image first.
 To see the add-on's stories, run `make storybook-start` in `aurora/`, or in the repository's root to see them next to the Volto add-on's.
 The core is linked from `packages/image-editor-core`: after you change it, run `pnpm --filter @plone-collective/image-editor-core build`.
 

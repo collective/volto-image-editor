@@ -37,12 +37,14 @@ export VOLTO_VERSION := $(call setting,$(COMPONENT) | .volto_version)
 export PLONE_VERSION := $(call setting,.components[] | select(.name == "backend") | .base_package_version)
 
 DOCKER_IMAGE=plone/server-dev:${PLONE_VERSION}
-DOCKER_IMAGE_ACCEPTANCE=plone/server-acceptance:${PLONE_VERSION}
 
 # The Plone site of the backend in `../backend`, with collective.imageeditor
 PLONE_API_PATH ?= http://localhost:8080/Plone
-# The Plone site of the acceptance backend
+# The Plone site of the acceptance server of collective.imageeditor, in
+# `../backend`. The tests call it directly; the frontend reaches it through its
+# proxy, as in production.
 API_PATH ?= http://127.0.0.1:55001/plone
+ACCEPTANCE_PROXY_TO ?= http://localhost:55001/plone
 
 .PHONY: help
 help: ## Show this help
@@ -149,19 +151,19 @@ storybook-build: ../packages/image-editor-core/dist ## Build Storybook
 ## Acceptance
 .PHONY: acceptance-frontend-dev-start
 acceptance-frontend-dev-start: ## Start acceptance frontend in development mode
-	RAZZLE_API_PATH=$(API_PATH) pnpm start
+	RAZZLE_DEV_PROXY_API_PATH=$(ACCEPTANCE_PROXY_TO) pnpm start
 
 .PHONY: acceptance-frontend-prod-start
 acceptance-frontend-prod-start: ## Start acceptance frontend in production mode
-	RAZZLE_API_PATH=$(API_PATH) pnpm build && pnpm start:prod
+	pnpm build && RAZZLE_DEV_PROXY_API_PATH=$(ACCEPTANCE_PROXY_TO) pnpm start:prod
 
 .PHONY: acceptance-backend-start
 acceptance-backend-start: ## Start backend acceptance server
-	docker run -it --rm -p 55001:55001 $(DOCKER_IMAGE_ACCEPTANCE)
+	$(MAKE) -C $(CURRENT_DIR)/../backend acceptance-backend-start
 
 .PHONY: ci-acceptance-backend-start
 ci-acceptance-backend-start: ## Start backend acceptance server in headless mode for CI
-	docker run -i --rm -p 55001:55001 $(DOCKER_IMAGE_ACCEPTANCE)
+	$(MAKE) -C $(CURRENT_DIR)/../backend acceptance-backend-start
 
 ## Acceptance tests (Playwright)
 .PHONY: install-acceptance

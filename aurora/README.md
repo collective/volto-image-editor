@@ -12,7 +12,7 @@ To upgrade Plone Aurora, run `pnpm add --config @plone/aurora@<version>`, update
 
 -   [Node.js](https://6.docs.plone.org/install/create-project.html#node-js)
 -   [Make](https://6.docs.plone.org/install/create-project.html#make)
--   [Docker](https://6.docs.plone.org/install/create-project.html#docker), for the acceptance backend
+-   [uv](https://docs.astral.sh/uv/), for the acceptance backend, which runs from `../backend`
 
 Install and enable the latest Corepack. Corepack will resolve the pnpm version
 pinned by this app's `packageManager` field.

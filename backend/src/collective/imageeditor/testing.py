@@ -1,4 +1,6 @@
+from OFS.Application import AppInitializer
 from plone.app.contenttypes.testing import PLONE_APP_CONTENTTYPES_FIXTURE
+from plone.app.robotframework.testing import REMOTE_LIBRARY_BUNDLE_FIXTURE
 from plone.app.testing import applyProfile
 from plone.app.testing import FunctionalTesting
 from plone.app.testing import IntegrationTesting
@@ -36,4 +38,49 @@ INTEGRATION_TESTING = IntegrationTesting(
 FUNCTIONAL_TESTING = FunctionalTesting(
     bases=(FIXTURE, WSGI_SERVER_FIXTURE),
     name="Collective.ImageEditorLayer:FunctionalTesting",
+)
+
+
+class AcceptanceLayer(PloneSandboxLayer):
+    """Site used by the acceptance tests of the Volto and Aurora apps.
+
+    It is a Volto site, with blocks, and collective.imageeditor installed.
+    The frontends run in seamless mode, as in production, so the test Zope
+    needs a virtual host monster.
+    """
+
+    defaultBases = (FIXTURE,)
+
+    def setUpZope(self, app: Any, configurationContext: Any) -> None:
+        """Load plone.volto, and add the virtual host monster that the
+        frontends' proxy relies on.
+
+        :param app: The Zope application root.
+        :param configurationContext: The ZCML configuration context.
+        """
+        import plone.volto
+
+        self.loadZCML(package=plone.volto)
+        AppInitializer(app).install_virtual_hosting()
+
+    def setUpPloneSite(self, portal: Any) -> None:
+        """Apply Volto's profile, then the add-on's again on top of it.
+
+        :param portal: The Plone site.
+        """
+        applyProfile(portal, "plone.volto:default")
+        applyProfile(portal, "collective.imageeditor:default")
+
+
+ACCEPTANCE_FIXTURE = AcceptanceLayer()
+
+# Not listed in the pytest fixtures (tests/conftest.py): only the robot server
+# loads it, and the settings its tests change must not reach the other tests.
+ACCEPTANCE_TESTING = FunctionalTesting(
+    bases=(
+        ACCEPTANCE_FIXTURE,
+        REMOTE_LIBRARY_BUNDLE_FIXTURE,
+        WSGI_SERVER_FIXTURE,
+    ),
+    name="Collective.ImageEditorLayer:AcceptanceTesting",
 )

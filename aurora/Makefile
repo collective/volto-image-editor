@@ -39,7 +39,6 @@ export AURORA_VERSION := $(call setting,$(COMPONENT) | .base_package_version)
 export PLONE_VERSION := $(call setting,.components[] | select(.name == "backend") | .base_package_version)
 
 DOCKER_IMAGE=plone/server-dev:${PLONE_VERSION}
-DOCKER_IMAGE_ACCEPTANCE=plone/server-acceptance:${PLONE_VERSION}
 
 # The Plone site of the backend in `../backend`, with collective.imageeditor
 PLONE_API_PATH ?= http://localhost:8080/Plone
@@ -176,11 +175,11 @@ acceptance-frontend-prod-start: ## Start acceptance frontend in production mode
 
 .PHONY: acceptance-backend-start
 acceptance-backend-start: ## Start backend acceptance server
-	docker run -it --rm -p 55001:55001 $(DOCKER_IMAGE_ACCEPTANCE)
+	$(MAKE) -C $(CURRENT_DIR)/../backend acceptance-backend-start
 
 .PHONY: ci-acceptance-backend-start
 ci-acceptance-backend-start: ## Start backend acceptance server in headless mode for CI
-	docker run -i --rm -p 55001:55001 $(DOCKER_IMAGE_ACCEPTANCE)
+	$(MAKE) -C $(CURRENT_DIR)/../backend acceptance-backend-start
 
 ## Acceptance tests (Playwright)
 .PHONY: install-acceptance

@@ -1,0 +1,1 @@
+Ran the acceptance tests against `collective.imageeditor`, with Volto reaching the backend through its proxy, as in production, and tested that the layers of a saved image come back in the next edit, and that a canvas preset added in the control panel sizes the saved image. @Humanaice

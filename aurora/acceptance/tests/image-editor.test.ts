@@ -23,8 +23,8 @@ async function editNewImage(page: import('@playwright/test').Page) {
     }),
   });
   await page.goto(`/@@edit/${id}`, { waitUntil: 'networkidle' });
-  // The fields of the content are in the Metadata tab of the edit form.
-  await page.getByRole('tab', { name: 'Metadata' }).click();
+  // An Image has no blocks: its edit form shows its fields, the image first.
+  await expect(page.getByRole('button', { name: 'Edit image' })).toBeVisible();
   return id;
 }
 

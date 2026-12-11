@@ -148,6 +148,13 @@ i18n: $(VENV_FOLDER) ## Update locales
 test: $(VENV_FOLDER) ## run tests
 	@$(BIN_FOLDER)/pytest
 
+# Acceptance
+ACCEPTANCE_LAYER ?= $(PACKAGE_NAME).testing.ACCEPTANCE_TESTING
+
+.PHONY: acceptance-backend-start
+acceptance-backend-start: $(VENV_FOLDER) ## Start the acceptance server of the frontends' tests on port 55001
+	ZSERVER_HOST=0.0.0.0 ZSERVER_PORT=55001 $(BIN_FOLDER)/robot-server $(ACCEPTANCE_LAYER)
+
 .PHONY: test-coverage
 test-coverage: $(VENV_FOLDER) ## run tests with coverage
 	@$(BIN_FOLDER)/pytest --cov=$(PACKAGE_NAME) --cov-report term-missing

@@ -49,6 +49,7 @@ rembg = [
 test = [
     "horse-with-no-namespace",
     "plone.app.contenttypes",
+    "plone.app.robotframework",
     "plone.app.testing",
     "plone.restapi[test]",
     "plone.volto",

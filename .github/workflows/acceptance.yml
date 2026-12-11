@@ -1,7 +1,8 @@
 name: Acceptance tests
 
 # The Playwright acceptance tests of one frontend: the Volto app in `volto`,
-# or the Aurora app in `aurora`, against the acceptance backend.
+# or the Aurora app in `aurora`, against the acceptance server of
+# collective.imageeditor, from `backend`.
 on:
   workflow_call:
     inputs:
@@ -34,11 +35,17 @@ jobs:
         with:
           persist-credentials: false
 
-      # The app's Makefile reads its settings with repoplone.
+      # The app's Makefile reads its settings with repoplone, and the
+      # acceptance server runs from the backend's environment.
       - name: Setup uv
         uses: plone/meta/.github/actions/setup_uv@2.x
         with:
+          python-version: '3.13'
           working-directory: '.'
+
+      - name: Install the backend
+        working-directory: ./backend
+        run: make install
 
       - name: Setup codebase
         uses: plone/meta/.github/actions/setup_frontend@2.x
@@ -58,7 +65,7 @@ jobs:
             make acceptance-frontend-prod-start &
 
           wait-on: |
-            http-get://localhost:55001/plone
+            http-get://localhost:55001/plone/++api++/@site
             ${{ inputs.frontend-url }}
 
           tail: true # true = stderr,stdout
