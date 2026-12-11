@@ -108,6 +108,11 @@ jobs:
       - lint
       - test
       - release
+    # This job has no checkout, so the backend folder of the workflow's
+    # defaults does not exist here.
+    defaults:
+      run:
+        working-directory: .
     steps:
       - name: Write report
         run: |
