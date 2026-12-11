@@ -1,0 +1,1 @@
+Added the `smooth` filter to `schema.json`, which the editor already saves and `collective.imageeditor` already accepts: the two copies of the schema are the same again, and a test keeps them so. @Humanaice
