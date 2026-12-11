@@ -9,7 +9,7 @@ docs
 news
 
 # Python
-.venv
+**/.venv
 **/__pycache__
 **/*.pyc
 **/.mypy_cache
@@ -35,6 +35,7 @@ aurora/build
 aurora/.react-router
 aurora/.plone
 aurora/acceptance
+**/playwright-report
 aurora/playwright-report
 aurora/test-results
 aurora/core

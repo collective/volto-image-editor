@@ -24,6 +24,16 @@ PROJECT_NAME := $(call setting,.name)
 IMAGE_NAME_PREFIX := $(call setting,.container_images_prefix)
 VOLTO_IMAGE_NAME := $(call component,volto,image_name)
 AURORA_IMAGE_NAME := $(call component,aurora,image_name)
+BACKEND_IMAGE_NAME := $(call component,backend,image_name)
+IMAGE_TAG ?= latest
+
+# The local stack of docker-compose.yml: its hostnames, and the frontends it
+# starts, as profiles
+export STACK_BASE_HOSTNAME ?= $(PROJECT_NAME).localhost
+export STACK_VOLTO_HOSTNAME ?= $(STACK_BASE_HOSTNAME)
+export STACK_AURORA_HOSTNAME ?= aurora.$(STACK_BASE_HOSTNAME)
+STACK_PROFILES ?= volto aurora
+COMPOSE := docker compose -f docker-compose.yml $(foreach profile,$(STACK_PROFILES),--profile $(profile))
 
 # Environment variables to be exported
 export PLONE_VERSION := $(call component,backend,base_package_version)
@@ -172,10 +182,57 @@ test:  backend-test volto-test aurora-test ## Test codebase
 # Container images
 ###########################################
 .PHONY: build-images
-build-images:  ## Build the container images of the frontends
+build-images: backend-build-images  ## Build the container images of the backend and the frontends
 	@echo "Build"
 	$(MAKE) -C "./volto/" build-image
 	$(MAKE) -C "./aurora/" build-image
+
+.PHONY: backend-build-images
+backend-build-images:  ## Build the container images of the backend: production, and acceptance
+	@echo "Build the backend images"
+	@DOCKER_BUILDKIT=1 docker build . -t $(BACKEND_IMAGE_NAME):$(IMAGE_TAG) -f backend/Dockerfile --build-arg PLONE_VERSION=$(PLONE_VERSION)
+	@DOCKER_BUILDKIT=1 docker build . -t $(IMAGE_NAME_PREFIX)-acceptance:$(IMAGE_TAG) -f backend/Dockerfile.acceptance --build-arg PLONE_VERSION=$(PLONE_VERSION)
+
+###########################################
+# Local stack
+###########################################
+.PHONY: stack-build
+stack-build:  ## Local Stack: Build the images from this checkout
+	@echo "Build the images of the local Docker stack"
+	@$(COMPOSE) build
+
+.PHONY: stack-start
+stack-start:  ## Local Stack: Start Services, with the published images (built if missing)
+	@echo "Start local Docker stack"
+	@$(COMPOSE) up -d
+ifneq (,$(filter volto,$(STACK_PROFILES)))
+	@echo "Now visit: http://$(STACK_VOLTO_HOSTNAME)"
+endif
+ifneq (,$(filter aurora,$(STACK_PROFILES)))
+	@echo "Now visit: http://$(STACK_AURORA_HOSTNAME)"
+endif
+
+.PHONY: stack-create-site
+stack-create-site:  ## Local Stack: Create the site Plone, with collective.imageeditor
+	@echo "Create a new site in the local Docker stack"
+	@$(COMPOSE) run --rm backend ./docker-entrypoint.sh create-site
+
+.PHONY: stack-status
+stack-status:  ## Local Stack: Check Status
+	@echo "Check the status of the local Docker stack"
+	@$(COMPOSE) ps
+
+.PHONY: stack-stop
+stack-stop:  ## Local Stack: Stop Services
+	@echo "Stop local Docker stack"
+	@$(COMPOSE) stop
+
+.PHONY: stack-rm
+stack-rm:  ## Local Stack: Remove Services and Volumes
+	@echo "Remove local Docker stack"
+	@$(COMPOSE) down
+	@echo "Remove local volume data"
+	@docker volume rm $(PROJECT_NAME)_vol-site-data
 
 ###########################################
 # Acceptance

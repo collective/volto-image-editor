@@ -1,15 +1,24 @@
 name: Backend
 
+# collective.imageeditor, in `backend`: lint, tests on each Plone and Python
+# version it declares, and its container image. Called by main.yml when the
+# backend changes.
 on:
-  push:
-    paths:
-      - 'backend/**'
-      - '.github/workflows/backend.yml'
-  pull_request:
-    paths:
-      - 'backend/**'
-      - '.github/workflows/backend.yml'
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      base-tag:
+        required: true
+        type: string
+      image-name-prefix:
+        required: true
+        type: string
+      image-name-suffix:
+        required: true
+        type: string
+      plone-version:
+        description: "Plone version of the container image"
+        required: true
+        type: string
 
 defaults:
   run:
@@ -67,3 +76,44 @@ jobs:
 
       - name: Test
         run: make test-coverage
+
+  release:
+    name: Build and publish container image
+    uses: plone/meta/.github/workflows/container-image-build-push.yml@2.x
+    needs:
+      - lint
+      - test
+    permissions:
+      contents: read
+      packages: write
+    with:
+      base-tag: ${{ inputs.base-tag }}
+      image-name-prefix: ${{ inputs.image-name-prefix }}
+      image-name-suffix: ${{ inputs.image-name-suffix }}
+      # The image builds from the repository root, as the frontends' do.
+      working-directory: "."
+      dockerfile: backend/Dockerfile
+      build-args: |
+        PLONE_VERSION=${{ inputs.plone-version }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets:
+      username: ${{ github.actor }}
+      password: ${{ secrets.GITHUB_TOKEN }}
+
+  report:
+    name: Final report
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    needs:
+      - lint
+      - test
+      - release
+    steps:
+      - name: Write report
+        run: |
+          echo '# Backend Report' >> $GITHUB_STEP_SUMMARY
+          echo '| Job ID | Conclusion |' >> $GITHUB_STEP_SUMMARY
+          echo '| --- | --- |' >> $GITHUB_STEP_SUMMARY
+          echo '| lint | ${{ needs.lint.result }} |' >> $GITHUB_STEP_SUMMARY
+          echo '| test | ${{ needs.test.result }} |' >> $GITHUB_STEP_SUMMARY
+          echo '| release | ${{ needs.release.result }} |' >> $GITHUB_STEP_SUMMARY

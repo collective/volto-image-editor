@@ -1,0 +1,143 @@
+---
+# The local stack: one backend with collective.imageeditor and the Plone site
+# `Plone`, and the Volto and Aurora frontends, each behind its profile:
+#   docker compose --profile volto --profile aurora up -d
+# `make stack-start` starts the profiles in STACK_PROFILES, both by default,
+# and `make stack-create-site` creates the site, once.
+#
+# Hostnames: STACK_VOLTO_HOSTNAME (plone-image-editor.localhost) for Volto,
+# and STACK_AURORA_HOSTNAME (aurora.plone-image-editor.localhost) for Plone
+# Aurora. Both show the same site.
+#
+# Each service runs the published image STACK_VERSION (latest), pulled when
+# it is not here yet, and builds it from this checkout only when it can't be
+# pulled. `make stack-build` builds them all from this checkout, from the
+# repository root.
+name: plone-image-editor
+
+services:
+  traefik:
+    image: traefik:v3.7
+
+    ports:
+      - 80:80
+
+    labels:
+      - traefik.enable=true
+      - traefik.constraint-label=public
+
+      # GENERIC MIDDLEWARES
+      - traefik.http.middlewares.gzip.compress=true
+      - traefik.http.middlewares.gzip.compress.excludedcontenttypes=image/png, image/jpeg, font/woff2
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+    command:
+      - --providers.docker
+      - --providers.docker.constraints=Label(`traefik.constraint-label`, `public`)
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.http.address=:80
+      - --accesslog
+      - --log
+      - --api
+
+  volto:
+    profiles: ["volto"]
+    image: ${STACK_IMAGE_PREFIX:-ghcr.io/collective/plone-image-editor}-volto:${STACK_VERSION:-latest}
+    build:
+      context: .
+      dockerfile: volto/Dockerfile
+      args:
+        - VOLTO_VERSION=${VOLTO_VERSION}
+    environment:
+      RAZZLE_INTERNAL_API_PATH: http://backend:8080/Plone
+    depends_on:
+      - backend
+    labels:
+      - traefik.enable=true
+      - traefik.constraint-label=public
+      # Service
+      - traefik.http.services.svc-volto.loadbalancer.server.port=3000
+      # Routers
+      ## /
+      - traefik.http.routers.rt-volto.rule=Host(`${STACK_VOLTO_HOSTNAME:-plone-image-editor.localhost}`)
+      - traefik.http.routers.rt-volto.entrypoints=http
+      - traefik.http.routers.rt-volto.service=svc-volto
+      - traefik.http.routers.rt-volto.middlewares=gzip
+
+  aurora:
+    profiles: ["aurora"]
+    image: ${STACK_IMAGE_PREFIX:-ghcr.io/collective/plone-image-editor}-aurora:${STACK_VERSION:-latest}
+    build:
+      context: .
+      dockerfile: aurora/Dockerfile
+      args:
+        - AURORA_VERSION=${AURORA_VERSION}
+    environment:
+      PLONE_API_PATH: http://backend:8080/Plone
+    depends_on:
+      - backend
+    labels:
+      - traefik.enable=true
+      - traefik.constraint-label=public
+      # Service
+      - traefik.http.services.svc-aurora.loadbalancer.server.port=3000
+      # Routers
+      ## /
+      - traefik.http.routers.rt-aurora.rule=Host(`${STACK_AURORA_HOSTNAME:-aurora.plone-image-editor.localhost}`)
+      - traefik.http.routers.rt-aurora.entrypoints=http
+      - traefik.http.routers.rt-aurora.service=svc-aurora
+      - traefik.http.routers.rt-aurora.middlewares=gzip
+
+  backend:
+    image: ${STACK_IMAGE_PREFIX:-ghcr.io/collective/plone-image-editor}-backend:${STACK_VERSION:-latest}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        - PLONE_VERSION=${PLONE_VERSION}
+    environment:
+      ZEO_ADDRESS: "zeo:8100"
+    depends_on:
+      - zeo
+    labels:
+      - traefik.enable=true
+      - traefik.constraint-label=public
+      # Services
+      - traefik.http.services.svc-backend.loadbalancer.server.port=8080
+
+      # Middlewares
+      ## VHM rewrite /++api++/
+      - "traefik.http.middlewares.mw-backend-vhm-api.replacepathregex.regex=^/\\+\\+api\\+\\+($$|/.*)"
+      - "traefik.http.middlewares.mw-backend-vhm-api.replacepathregex.replacement=/VirtualHostBase/http/${STACK_VOLTO_HOSTNAME:-plone-image-editor.localhost}/Plone/++api++/VirtualHostRoot$$1"
+
+      ## VHM rewrite /ClassicUI/
+      - "traefik.http.middlewares.mw-backend-vhm-classic.replacepathregex.regex=^/ClassicUI($$|/.*)"
+      - "traefik.http.middlewares.mw-backend-vhm-classic.replacepathregex.replacement=/VirtualHostBase/http/${STACK_VOLTO_HOSTNAME:-plone-image-editor.localhost}/Plone/VirtualHostRoot/_vh_ClassicUI$$1"
+
+      ## Basic Authentication
+      ### Note: all dollar signs in the hash need to be doubled for escaping.
+      ### To create user:password pair, it's possible to use this command:
+      ### echo $(htpasswd -nb user password) | sed -e s/\\$/\\$\\$/g
+      ### Defaults to admin:admin
+      - traefik.http.middlewares.mw-backend-auth.basicauth.headerField=X-Auth-ClassicUI
+      - traefik.http.middlewares.mw-backend-auth.basicauth.users=admin:$$apr1$$uZPT5Fgu$$AmlIdamxT5ipBvPlsdfD70
+      # Routers
+      - traefik.http.routers.rt-backend-api.rule=Host(`${STACK_VOLTO_HOSTNAME:-plone-image-editor.localhost}`) && (PathPrefix(`/++api++`))
+      - traefik.http.routers.rt-backend-api.entrypoints=http
+      - traefik.http.routers.rt-backend-api.service=svc-backend
+      - traefik.http.routers.rt-backend-api.middlewares=gzip,mw-backend-vhm-api
+      ## /ClassicUI
+      - traefik.http.routers.rt-backend-classic.rule=Host(`${STACK_VOLTO_HOSTNAME:-plone-image-editor.localhost}`) && PathPrefix(`/ClassicUI`)
+      - traefik.http.routers.rt-backend-classic.entrypoints=http
+      - traefik.http.routers.rt-backend-classic.service=svc-backend
+      - traefik.http.routers.rt-backend-classic.middlewares=gzip,mw-backend-auth,mw-backend-vhm-classic
+
+  zeo:
+    image: plone/plone-zeo:6.0.0
+    volumes:
+      - vol-site-data:/data
+
+volumes:
+  vol-site-data: {}
