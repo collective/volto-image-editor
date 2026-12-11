@@ -44,8 +44,8 @@ msgid "JPEG"
 msgstr "JPEG"
 
 #: collective/imageeditor/profiles.zcml:13
-msgid "Layered image designs, editor settings and background removal for volto-image-editor."
-msgstr "Designs de imagem em camadas, configurações do editor e remoção de fundo para o volto-image-editor."
+msgid "Layered image designs, editor settings and background removal for plone-image-editor."
+msgstr "Designs de imagem em camadas, configurações do editor e remoção de fundo para o plone-image-editor."
 
 #: collective/imageeditor/vocabularies/export_formats.py:14
 msgid "PNG"

@@ -31,7 +31,13 @@ export {
 } from './model/defaults';
 export { embedSources, isDesign } from './model/embed';
 export type { EmbedOptions } from './model/embed';
-export { exportDesign, outputType, renderDesign } from './render/export';
+export {
+  designHasTransparency,
+  exportDesign,
+  outputType,
+  renderDesign,
+} from './render/export';
+export { applySmooth } from './render/smooth';
 export type { RenderOptions } from './render/export';
 export { blobToDataUrl, dataUrlBytes, urlToDataUrl } from './render/images';
 export { catalogFor, createTranslator, loadCatalog } from './i18n/translator';

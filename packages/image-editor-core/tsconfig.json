@@ -17,5 +17,8 @@
     "noEmit": true,
     "types": ["vitest/globals"]
   },
-  "include": ["src", "vitest.config.ts", "tsup.config.ts", "vitest.setup.ts"]
+  "include": ["src", "vitest.config.ts", "tsup.config.ts", "vitest.setup.ts"],
+  // The stories build in the Aurora app's Storybook, which type-checks them:
+  // the core doesn't install Storybook.
+  "exclude": ["src/**/*.stories.tsx"]
 }

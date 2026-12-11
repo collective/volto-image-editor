@@ -1,0 +1,41 @@
+# syntax=docker/dockerfile:1
+ARG PLONE_VERSION=6.2.3
+FROM plone/server-builder:${PLONE_VERSION} AS builder
+ARG PLONE_VERSION
+
+WORKDIR /app
+
+# Built from the repository root: `docker build . -f backend/Dockerfile`.
+# collective.imageeditor goes to `src`.
+COPY backend/scripts/ scripts/
+COPY backend src
+
+# Install the add-on with Plone's constraints, and pre-compile the mo files.
+RUN <<EOT
+    set -e
+    bin/pip install mxdev uv
+    # The production image installs the add-on without its test extras.
+    sed -i 's/-e .\\[test\\]/./g' src/mx.ini
+    cd /app/src
+    # Remove a virtual environment that a local build may have left.
+    rm -rf .venv
+    echo "-c https://dist.plone.org/release/${PLONE_VERSION}/constraints.txt" > requirements.txt
+    ../bin/mxdev -c mx.ini
+    ../bin/uv pip install -r requirements-mxdev.txt
+    ../bin/python /compile_mo.py
+EOT
+
+FROM plone/server-prod-config:${PLONE_VERSION}
+
+LABEL maintainer="Simples Consultoria" \
+      org.label-schema.name="plone-image-editor-backend" \
+      org.label-schema.description="Plone backend with collective.imageeditor." \
+      org.label-schema.vendor="Simples Consultoria"
+
+# Copy /app from builder
+COPY --from=builder /app /app
+
+RUN <<EOT
+    set -e
+    ln -s /data /app/var
+EOT

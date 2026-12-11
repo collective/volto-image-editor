@@ -11,13 +11,14 @@ import {
   applyMatrix,
   cssFilter,
   filterMatrix,
-  hasFilters,
+  hasCssFilters,
   supportsCanvasFilter,
 } from './filters';
 import { isGifBytes, isGifSource } from './gifDetect';
 import type { DecodedGif, GifFrame } from './gif';
 import { loadImage } from './images';
 import { shapePaint, shapePath } from './shapes';
+import { applySmooth } from './smooth';
 import { decorationOffsets, fontOf, layoutText, textDefaults } from './text';
 
 /** The GIF codec, loaded the first time a GIF is decoded or written. */
@@ -109,7 +110,24 @@ async function drawImageLayer(
     }
   }
 
-  if (!hasFilters(layer.filters)) {
+  const smooth = layer.filters?.smooth ?? 0;
+  if (smooth > 0) {
+    const temp = document.createElement('canvas');
+    temp.width = Math.max(1, Math.round(w * scale));
+    temp.height = Math.max(1, Math.round(h * scale));
+    const own = temp.getContext('2d');
+    if (own) {
+      own.imageSmoothingQuality = 'high';
+      own.drawImage(drawable, ...srcRect, 0, 0, temp.width, temp.height);
+      const pixels = own.getImageData(0, 0, temp.width, temp.height);
+      applySmooth(pixels.data, temp.width, temp.height, smooth, scale);
+      own.putImageData(pixels, 0, 0);
+      drawable = temp;
+      srcRect = [0, 0, temp.width, temp.height];
+    }
+  }
+
+  if (!hasCssFilters(layer.filters)) {
     ctx.drawImage(drawable, ...srcRect, -w / 2, -h / 2, w, h);
     return;
   }
@@ -239,10 +257,59 @@ export async function renderDesign(
 
 const SAVABLE = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 
+const isOpaqueColor = (color: string | null | undefined): boolean =>
+  Boolean(color) &&
+  !(color!.length === 9 && color!.slice(7).toLowerCase() !== 'ff');
+
+/**
+ * Whether the design can have transparent pixels that JPEG would flatten onto
+ * a solid matte (e.g. erased/removed background, circle/rounded corners, or an
+ * uncovered transparent canvas).
+ */
+export function designHasTransparency(design: Design): boolean {
+  if (isOpaqueColor(design.background)) return false;
+  for (const layer of design.layers) {
+    if (layer.visible === false) continue;
+    if ((layer.opacity ?? 1) < 1) continue;
+    if (layer.rotation) continue;
+    const coversCanvas =
+      layer.x <= 0 &&
+      layer.y <= 0 &&
+      layer.x + layer.width >= design.width &&
+      layer.y + layer.height >= design.height;
+    if (!coversCanvas) continue;
+    if (layer.type === 'image') {
+      const hasAlphaEdit =
+        Boolean(layer.alphaMask) ||
+        Boolean(layer.originalSrc) ||
+        layer.mask === 'circle' ||
+        (layer.mask === 'rounded' && (layer.radius ?? 0) > 0);
+      if (!hasAlphaEdit) return false;
+    } else if (
+      layer.type === 'shape' &&
+      layer.shape === 'rectangle' &&
+      isOpaqueColor(layer.fill) &&
+      !(layer.radius ?? 0)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /** The format to save in: the chosen one, or the source's when it can. */
-export function outputType(format: ExportFormat, sourceType?: string): string {
+export function outputType(
+  format: ExportFormat,
+  sourceType?: string,
+  design?: Design,
+): string {
   if (format !== 'auto') return format;
-  return sourceType && SAVABLE.includes(sourceType) ? sourceType : 'image/png';
+  const resolved =
+    sourceType && SAVABLE.includes(sourceType) ? sourceType : 'image/png';
+  if (resolved === 'image/jpeg' && design && designHasTransparency(design)) {
+    return 'image/png';
+  }
+  return resolved;
 }
 
 async function fetchBuffer(url: string): Promise<ArrayBuffer> {
@@ -370,7 +437,11 @@ export async function exportDesign(
     sourceType?: string;
   } = {},
 ): Promise<{ dataUrl: string; contentType: string }> {
-  let contentType = outputType(options.format ?? 'auto', options.sourceType);
+  let contentType = outputType(
+    options.format ?? 'auto',
+    options.sourceType,
+    design,
+  );
   const animated =
     contentType === 'image/gif' || (options.format ?? 'auto') === 'auto'
       ? await decodeAnimatedLayers(design, options.resolveUrl)

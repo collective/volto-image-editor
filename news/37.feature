@@ -1,0 +1,1 @@
+Added container images of the backend, `ghcr.io/collective/plone-image-editor-backend` and an acceptance image, built and published by CI as the frontends' are, and a local stack in `docker-compose.yml` with the backend and both frontends: `make stack-start` and `make stack-create-site`. @Humanaice

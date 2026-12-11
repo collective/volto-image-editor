@@ -6,6 +6,11 @@
       "layers_other": "The image keeps {{count}} layers to edit it again.",
       "forget": "Forget the layers",
       "forgetHelp": "The image stays as it is; the editor starts from it next time."
+    },
+    "colorPicker": {
+      "hue": "Hue",
+      "hex": "Hex",
+      "palette": "Palette"
     }
   }
 }

@@ -1,0 +1,1 @@
+Added the acceptance layer `collective.imageeditor.testing.ACCEPTANCE_TESTING`, a Volto site with the add-on installed, and `make acceptance-backend-start`, which serves it on port 55001 for the acceptance tests of the Volto and Aurora apps. @Humanaice

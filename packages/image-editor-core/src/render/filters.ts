@@ -12,12 +12,19 @@ export const NO_FILTERS: Required<ImageFilters> = {
   saturation: 0,
   hue: 0,
   blur: 0,
+  smooth: 0,
 };
 
 export const hasFilters = (filters?: ImageFilters) =>
   !!filters &&
   Object.entries(filters).some(
     ([, value]) => typeof value === 'number' && value !== 0,
+  );
+
+export const hasCssFilters = (filters?: ImageFilters) =>
+  !!filters &&
+  (['brightness', 'contrast', 'saturation', 'hue', 'blur'] as const).some(
+    (key) => typeof filters[key] === 'number' && filters[key] !== 0,
   );
 
 /** The CSS `filter` value; blur is scaled to the screen with `scale`. */

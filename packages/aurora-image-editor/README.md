@@ -30,7 +30,7 @@ The add-on works without `collective.imageeditor`: the editor then uses its defa
 In a Plone Aurora project, add the package to the dependencies of the app (`apps/aurora/package.json` in the Aurora repository):
 
 ```json
-"@plone-collective/aurora-image-editor": "^1.0.0-alpha.0"
+"@plone-collective/aurora-image-editor": "^2.0.0-alpha.0"
 ```
 
 If the add-on is a package of the project's workspace (for example checked out with mrs-developer into `packages/`), use `"@plone-collective/aurora-image-editor": "workspace:*"` instead.
@@ -98,41 +98,23 @@ Choosing another file, or removing it, empties `image_design`: the old layers no
 
 ## Development
 
-This package needs React 19 and the Aurora packages, so it is not part of this repository's pnpm workspace.
-Develop it inside an Aurora checkout:
+This package is developed in the Plone Aurora app of this repository, in [`aurora/`](../../aurora), a pnpm workspace of its own with React 19 and the Aurora packages.
+The app installs this package and the core from `packages/`, and takes the versions of its dependencies from the catalog of `@plone/aurora`.
 
-1.  Create a worktree of Aurora next to this repository, for example `git -C ../aurora worktree add ../aurora-image-editor -b image-editor-addon-test main`.
-2.  In the worktree's `pnpm-workspace.yaml`, add this package to `packages`, link the core, and let the add-on's `@plone` peers resolve to the workspace:
+In `aurora/`:
 
-    ```yaml
-    packages:
-      # ...
-      - '../volto-image-editor/packages/aurora-image-editor'
+```shell
+make install       # the app, this package and the core's build
+make start         # Plone Aurora on http://localhost:3100, against http://localhost:8080/Plone
+make lint          # ESLint, Prettier and Stylelint
+make typecheck     # tsc on the app and this package
+make i18n          # the translations of this package have the same keys
+make test          # Vitest
+```
 
-    linkWorkspacePackages: true
-    preferWorkspacePackages: true
-
-    overrides:
-      '@plone-collective/image-editor-core': 'file:../volto-image-editor/packages/image-editor-core'
-    ```
-
-3.  Add `"@plone-collective/aurora-image-editor": "workspace:*"` to `apps/aurora/package.json` and the add-on to `apps/aurora/registry.config.ts`.
-4.  Build the core (`pnpm --filter @plone-collective/image-editor-core build` in this repository), then run `pnpm install` and `pnpm build:deps` in the worktree.
-    The core is copied on install: run `pnpm install` again after rebuilding it.
-5.  In this package:
-
-    ```shell
-    pnpm test --run    # Vitest
-    pnpm check:ts      # TypeScript
-    ```
-
-6.  Start Aurora against a Plone site, in `apps/aurora`:
-
-    ```shell
-    PLONE_API_PATH=http://localhost:8080/Plone pnpm exec react-router dev --port 3002
-    ```
-
-    Edit an Image at `http://localhost:3002/@@edit/<path>`, in the **Content** tab.
+Edit an Image at `http://localhost:3100/@@edit/<path>`: an Image has no blocks, so its edit form shows its fields, with the image first.
+To see the add-on's stories, run `make storybook-start` in `aurora/`, or in the repository's root to see them next to the Volto add-on's.
+The core is linked from `packages/image-editor-core`: after you change it, run `pnpm --filter @plone-collective/image-editor-core build`.
 
 `pnpm check:ts` uses `tsconfig.check.json`, which types `@plone/aurora/app/middleware.server` with `types/aurora-middleware.d.ts`: the app's own module only type checks inside the app.
 

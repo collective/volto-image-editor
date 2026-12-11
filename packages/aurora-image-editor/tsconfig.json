@@ -1,7 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "build", "coverage"],
+  "exclude": [
+    "node_modules",
+    "build",
+    "coverage",
+    "**/*.stories.tsx",
+    ".storybook"
+  ],
   "compilerOptions": {
     "esModuleInterop": true,
     "skipLibCheck": true,

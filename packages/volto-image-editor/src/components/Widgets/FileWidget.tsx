@@ -185,11 +185,10 @@ const FileWidget = (props: FileWidgetProps) => {
             className="file-widget-dropzone"
             {...getRootProps({
               // It is focusable and opens the file chooser: a button, not
-              // the "presentation" react-dropzone gives it.
+              // the "presentation" react-dropzone gives it. Its text names
+              // it, so its name says what it shows, such as "Replace
+              // existing file" (WCAG 2.5.3, label in name).
               role: 'button',
-              'aria-label': intl.formatMessage(
-                value ? messages.editFile : messages.fileDrag,
-              ),
             })}
           >
             {isDragActive && <Dimmer active />}
@@ -213,7 +212,7 @@ const FileWidget = (props: FileWidgetProps) => {
                 </p>
               </div>
             )}
-            <span className="label-file-widget-input" aria-hidden="true">
+            <span className="label-file-widget-input">
               {intl.formatMessage(
                 value ? messages.replaceFile : messages.addNewFile,
               )}

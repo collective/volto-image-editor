@@ -1,0 +1,58 @@
+name: Storybook
+# The repository's Storybook: the Aurora app's, with the Volto app's composed
+# in `volto/`. Builds both, tests every story of both, and, with `deploy`,
+# publishes them on GitHub Pages from main.
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        required: true
+      deploy:
+        type: boolean
+        default: false
+
+jobs:
+  storybook:
+    name: Storybook
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Main checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The repository's Makefile reads its settings with repoplone.
+      - name: Setup uv
+        uses: plone/meta/.github/actions/setup_uv@2.x
+
+      # Each app is a pnpm workspace of its own, with its own pnpm version.
+      - name: Setup the Volto app
+        uses: plone/meta/.github/actions/setup_frontend@2.x
+        with:
+          node-version: ${{ inputs.node-version }}
+          working-directory: volto
+
+      - name: Setup the Aurora app
+        uses: plone/meta/.github/actions/setup_frontend@2.x
+        with:
+          node-version: ${{ inputs.node-version }}
+          working-directory: aurora
+
+      - name: Build the Storybooks
+        run: make storybook-build
+
+      - name: Install the browser of the story tests
+        working-directory: aurora
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Test the stories
+        run: make storybook-test
+
+      - name: Deploy to GitHub pages
+        if: ${{ inputs.deploy }}
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: .storybook-build

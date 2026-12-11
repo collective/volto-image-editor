@@ -7,6 +7,11 @@
       "layers_other": "L'immagine conserva {{count}} livelli per modificarla di nuovo.",
       "forget": "Dimentica i livelli",
       "forgetHelp": "L'immagine resta com'è; la prossima volta l'editor parte da essa."
+    },
+    "colorPicker": {
+      "hue": "Tonalità",
+      "hex": "Esadecimale",
+      "palette": "Tavolozza"
     }
   }
 }

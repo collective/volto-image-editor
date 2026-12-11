@@ -97,7 +97,8 @@ rtd-pr-preview: rtd-prepare .venv/bin/python ## Build pull request preview on Re
 	$(SPHINXBUILD) -b html $(ALLSPHINXOPTS) ${READTHEDOCS_OUTPUT}/html/
 
 .PHONY: build
-build: html  ## Build documentation in HTML format
+build: .venv/bin/python  ## Build documentation in HTML format, failing on any warning, as CI does
+	@uv run sphinx-build -W --keep-going -b html $(ALLSPHINXOPTS) $(BUILDDIR)/html
 
 # /documentation builders
 

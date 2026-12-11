@@ -1,0 +1,183 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Working on this Storybook" />
+
+# Working on this Storybook
+
+Each app of the repository has a Storybook, and this one, the Aurora app's, shows the Volto app's as a **reference**: it lists its stories in the sidebar, and shows each story in a frame loaded from the Volto app's Storybook.
+
+| Storybook | Configuration | Stories | Storybook | Bundler | React | Development port |
+| --- | --- | --- | --- | --- | --- | --- |
+| The Aurora app's, this one | `aurora/.storybook` | The guides, the core, the Aurora add-on | 10 | Vite | 19 | `6106` |
+| The Volto app's | `volto/.storybook` | The Volto add-on | Volto's, 8 | webpack | 18 | `6006` |
+
+A Storybook builds stories with one bundler and one React.
+The Volto add-on needs Volto's webpack configuration and React 18; the Aurora add-on needs Vite, Tailwind, and React 19.
+So each app builds its add-on's stories, and this Storybook only reads what the Volto app's publishes: its `index.json` and its story frames.
+They share no code at build time, so each can upgrade Storybook, its bundler, or React on its own.
+
+The core's stories and the guides are in this Storybook, because they're written for Storybook 10.
+The core knows neither frontend, so it renders here with React 19, and in the Volto add-on's stories with React 18.
+
+## Where the files are
+
+```
+aurora/.storybook/                      the configuration of this Storybook
+aurora/scripts/test-storybooks.mjs      the stories' tests
+volto/.storybook/                       the configuration of the Volto app's Storybook
+packages/image-editor-core/.storybook/    the guides, and the data and test helpers of the core's stories
+packages/aurora-image-editor/.storybook/  the setup, data and test helpers of the Aurora add-on's stories
+```
+
+Each story sits next to its component, in `*.stories.tsx`.
+This Storybook doesn't use the app's `vite.config.ts`, which builds a React Router app, but its own, in `aurora/.storybook/vite.config.ts`.
+
+## Run it
+
+In the repository's root:
+
+```console
+make storybook-start
+```
+
+It starts the Volto app's Storybook, waits for it, then starts this one.
+Open `http://localhost:6106`, and stop both with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
+
+This Storybook checks its reference when it starts: if the Volto app's Storybook was not up yet, its section shows an error until you restart this one.
+
+To work on the core or the Aurora add-on alone, start this Storybook without the reference: `make storybook-start` in `aurora/`.
+For the Volto add-on alone, run `make storybook-start` in `volto/`.
+
+The stories of the Aurora add-on import the core's source, as the core's stories do, instead of its build: `aurora/.storybook/vite.config.ts` points the core's package name to `packages/image-editor-core/src`.
+So this Storybook has one copy of the core, which reloads when you change it, and needs no build of the core.
+
+Both Storybooks in development take a lot of memory, the Volto one most of all.
+To browse the stories without changing them, build them instead.
+
+## Build it
+
+In the repository's root:
+
+```console
+make storybook-build
+```
+
+Each Storybook builds on its own, and the Volto app's goes in a folder inside this one's:
+
+```
+.storybook-build/         the Aurora app's Storybook
+.storybook-build/volto/   the Volto app's Storybook
+```
+
+This Storybook finds its reference at `./volto`, so one static server serves both, from one address:
+
+```console
+python3 -m http.server -d .storybook-build 6100
+```
+
+`make storybook-build` in an app's folder builds that app's Storybook alone, in its `.storybook-build`.
+
+## Add stories
+
+- Write a story next to its component, in `*.stories.tsx`.
+- Each app's Storybook takes the stories of its own add-on; this one also takes the core's.
+- Use the shared data: `packages/image-editor-core/.storybook/fixtures.ts`, which the Aurora add-on's `.storybook/fixtures.tsx` exports too, and the same pictures and designs in the Volto add-on's stories.
+  Both Storybooks show the same editor, so their stories compare side by side.
+- Give each story the name of its case in the other Storybook: `WithLayers`, `FromAnImage`, `InPortuguese`, `TransparentCanvas`, and so on.
+  This Storybook puts the core's under **Core** and the Aurora add-on's under **Aurora add-on**, so a story's own title is the same as in the Volto app's: `Image Editor/Editor`.
+- A story of the Aurora add-on that opens the editor uses `withSiteSettings`, from its `.storybook/fixtures.tsx`: it answers the add-on's settings route, as the app does, with the settings of the story's `siteSettings` parameter.
+- The editor opens in `document.body`, outside the story, so that it doesn't belong to the host's form.
+  A play function finds it with `within(canvasElement.ownerDocument.body)`, and a story that opens it checks it with `a11y: { context: 'body' }`.
+- A color picker alone opens its popover in its `portalContainer`: give it one in the story, so the play function finds what it opens.
+- Every story must pass the checks of the **Accessibility** panel.
+- Run the stories' tests before you push: see [Test the stories](#test-the-stories).
+
+## Test the stories
+
+In the repository's root, after `make storybook-build`:
+
+```console
+make storybook-test
+```
+
+It runs `aurora/scripts/test-storybooks.mjs`, which serves `.storybook-build`, checks that this Storybook loads the Volto app's, then opens every story of both, alone, in Chromium.
+A story fails when:
+
+- it doesn't render, or throws;
+- its play function throws, or one of its assertions fails;
+- the page logs an error, outside the frames of another site;
+- axe finds an accessibility violation in it, with the rules the story sets in its `a11y` parameter.
+
+To test one Storybook, or with a global such as the theme, run the script in `aurora/`:
+
+```console
+pnpm storybook-test ../.storybook-build --book aurora --globals theme:none
+```
+
+`make storybook-test` in `aurora/` tests the build of `make storybook-build` in `aurora/`.
+
+The CI builds and tests both Storybooks on every push that changes either app, a package, or the guides, and publishes them on GitHub Pages from the `main` branch.
+
+### Why a script, and not Storybook's test runner
+
+The two Storybooks have two versions, and Storybook's way to run tests changed between them: the `@storybook/test-runner` package in Storybook 7 and 8, a Vitest add-on from Storybook 9, for Vite projects only.
+Volto's Storybook builds with webpack, and has neither, nor the Accessibility add-on.
+The script reads only what every version publishes: `index.json`, the story frames (`iframe.html?id=…`), and the preview's events.
+So one script tests both, and keeps working when one of them is upgraded.
+
+Aurora tests the Quanta components' Storybook the same way, from its `index.json`, in its visual regression tests.
+
+The script uses the Aurora app's Playwright and axe-core, at the versions of Plone Aurora's catalog.
+`make storybook-test` installs the Chromium of that Playwright version.
+
+## Write play functions that survive an upgrade
+
+A play function runs in the Storybook of its app, and that Storybook will be upgraded: this one follows Plone Aurora's, and Volto's moves with Volto.
+Between major versions, Storybook moved its test helpers: `@storybook/jest` and `@storybook/testing-library` in Storybook 7, `@storybook/test` in 8, `storybook/test` from 9.
+The rest of a play function, the Testing Library queries and the `expect` assertions, didn't change.
+So keep what depends on the version small, and in one place:
+
+- **Take `canvas` and `userEvent` from the play function's context**, instead of importing them.
+  The context has them from Storybook 9.
+- **Import `expect`, `fn` and `within` from the package's `.storybook/test.ts`**, never from Storybook itself.
+  `within` is for what opens outside the story, such as the editor's dialog.
+  When the next version moves them, that file changes, and the stories don't.
+  An ESLint rule (`no-restricted-imports`, in `volto/.eslintrc.js` and `aurora/eslint.config.mjs`) forbids importing Storybook's or Testing Library's test helpers in a story.
+- **Assert what a person sees**: find elements by their role and accessible name (`canvas.getByRole('button', { name: 'Add text' })`), not by class names.
+  The assertions survive a version, a theme, and a change of markup.
+- **Avoid what changed between versions**, such as `step`, `mount`, and a story's `beforeEach`, unless the story needs them.
+- **Test the behavior in Vitest too.**
+  A play function shows a case and checks it once more; the unit tests are the main check, and don't depend on Storybook.
+
+`.storybook/test.ts` imports the helpers, then exports them.
+A re-export (`export { expect } from 'storybook/test'`) breaks the build: Storybook replaces `storybook/test` imports with the preview's own copy of the module, and its rewrite doesn't handle a re-export.
+
+The Volto add-on's stories have no play functions.
+To add one, add the same module to the Volto add-on, which exports the helpers from `@storybook/test`, Storybook 8's package.
+
+### Why not `eslint-plugin-storybook`
+
+Its rules check play functions well, but each version of the plugin follows one major version of Storybook, and the repository lints the stories of two: Storybook 8 in the Volto app, and 10 in the Aurora app.
+It would also be one more development dependency in each app.
+The rule that keeps play functions portable is which module they import from, and ESLint checks that on its own.
+
+## Keep the versions in step
+
+In each Storybook, keep `storybook` and every `@storybook/*` package at the same exact version.
+A Storybook that mixes versions fails to build.
+
+- The Volto app's comes with Volto, in `volto/core`.
+- This one's versions are in the `catalog` of `aurora/pnpm-workspace.yaml`, as Plone Aurora's catalog has none.
+
+The packages don't declare Storybook: each app's Storybook builds their stories, as the Volto add-on's stories use Volto's Storybook.
+So Storybook is installed once in each app, and a package that's in both apps' workspaces, such as the core, doesn't pull a second version into the other one.
+For the stories and guides in `packages/`, this Storybook takes what they import from the Aurora app:
+
+- `aurora/.storybook/vite.config.ts` resolves Storybook, its documentation add-on, and React from the Aurora app, wherever the importing file is.
+- `aurora/.storybook/tsconfig.json` type-checks the stories and the files in `.storybook` with the Aurora app's types.
+  `pnpm typecheck` in `aurora/` runs it, after the app's own check.
+  The packages' own `tsconfig.json` leave their stories out.
+
+The tables of the guides need GitHub-flavored Markdown, which plain MDX doesn't have: `aurora/.storybook/main.ts` adds `remark-gfm`.
+
+The two Storybooks need not share a version: composition works across versions, and so do the tests.

@@ -2,15 +2,43 @@
 #     https://tech.davis-hansson.com/p/make/
 SHELL:=bash
 .ONESHELL:
-.SHELLFLAGS:=-eu -o pipefail -c
+.SHELLFLAGS:=-eu -o pipefail -O inherit_errexit -c
 .SILENT:
 .DELETE_ON_ERROR:
 MAKEFLAGS+=--warn-undefined-variables
 MAKEFLAGS+=--no-builtin-rules
 
 CURRENT_DIR:=$(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
+GIT_FOLDER=$(CURRENT_DIR)/.git
 
-# Recipe snippets for reuse
+# Settings of the repository, from repository.toml
+REPOPLONE ?= uvx --prerelease=allow repoplone
+REPOSITORY_SETTINGS := $(shell $(REPOPLONE) settings dump)
+# $(call setting,<jq filter>): one value of the settings
+setting = $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '$(1)')
+# $(call component,<component name>,<key>): one value of a component
+component = $(call setting,.components[] | select(.name == "$(1)") | .$(2))
+
+PROJECT_NAME := $(call setting,.name)
+
+IMAGE_NAME_PREFIX := $(call setting,.container_images_prefix)
+VOLTO_IMAGE_NAME := $(call component,volto,image_name)
+AURORA_IMAGE_NAME := $(call component,aurora,image_name)
+BACKEND_IMAGE_NAME := $(call component,backend,image_name)
+IMAGE_TAG ?= latest
+
+# The local stack of docker-compose.yml: its hostnames, and the frontends it
+# starts, as profiles
+export STACK_BASE_HOSTNAME ?= $(PROJECT_NAME).localhost
+export STACK_VOLTO_HOSTNAME ?= $(STACK_BASE_HOSTNAME)
+export STACK_AURORA_HOSTNAME ?= aurora.$(STACK_BASE_HOSTNAME)
+STACK_PROFILES ?= volto aurora
+COMPOSE := docker compose -f docker-compose.yml $(foreach profile,$(STACK_PROFILES),--profile $(profile))
+
+# Environment variables to be exported
+export PLONE_VERSION := $(call component,backend,base_package_version)
+export VOLTO_VERSION := $(call component,volto,volto_version)
+export AURORA_VERSION := $(call component,aurora,base_package_version)
 
 # We like colors
 # From: https://coderwall.com/p/izxssa/colored-makefile-for-golang-projects
@@ -19,133 +47,249 @@ GREEN=`tput setaf 2`
 RESET=`tput sgr0`
 YELLOW=`tput setaf 3`
 
-GIT_FOLDER=$(CURRENT_DIR)/.git
+.PHONY: all
+all: install
 
-PLONE_VERSION=6
-DOCKER_IMAGE=plone/server-dev:${PLONE_VERSION}
-DOCKER_IMAGE_ACCEPTANCE=plone/server-acceptance:${PLONE_VERSION}
-API_PATH ?= http://127.0.0.1:55001/plone
-
-ADDON_NAME='@plone-collective/volto-image-editor'
-
+# Add the following 'help' target to your Makefile
+# And add help text after each target name starting with '\#\#'
 .PHONY: help
-help: ## Show this help
-	@echo -e "$$(grep -hE '^\S+:.*##' $(MAKEFILE_LIST) | sed -e 's/:.*##\s*/:/' -e 's/^\(.\+\):\(.*\)/\\x1b[36m\1\\x1b[m:\2/' | column -c2 -t -s :)"
+help: ## This help message
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
-# Dev Helpers
+.PHONY: debug-settings
+debug-settings:  ## Debug settings
+	@echo "Debug settings"
+	@echo "PROJECT_NAME: $(PROJECT_NAME)"
+	@echo "PLONE_VERSION: $(PLONE_VERSION)"
+	@echo "VOLTO_VERSION: $(VOLTO_VERSION)"
+	@echo "AURORA_VERSION: $(AURORA_VERSION)"
+	@echo "IMAGE_NAME_PREFIX: $(IMAGE_NAME_PREFIX)"
+	@echo "VOLTO_IMAGE_NAME: $(VOLTO_IMAGE_NAME)"
+	@echo "AURORA_IMAGE_NAME: $(AURORA_IMAGE_NAME)"
+
+###########################################
+# Volto frontend (port 3000)
+###########################################
+.PHONY: volto-install
+volto-install:  ## Install the Volto frontend
+	$(MAKE) -C "./volto/" install
+
+.PHONY: volto-build
+volto-build:  ## Build the Volto frontend
+	$(MAKE) -C "./volto/" build
+
+.PHONY: volto-start
+volto-start:  ## Start the Volto frontend on port 3000
+	$(MAKE) -C "./volto/" start
+
+.PHONY: volto-test
+volto-test:  ## Test the Volto add-on and image-editor-core
+	@echo "Test Volto"
+	$(MAKE) -C "./volto/" ci-test
+
+###########################################
+# Aurora frontend (port 3100)
+###########################################
+.PHONY: aurora-install
+aurora-install:  ## Install the Aurora frontend
+	$(MAKE) -C "./aurora/" install
+
+.PHONY: aurora-build
+aurora-build:  ## Build the Aurora frontend
+	$(MAKE) -C "./aurora/" build
+
+.PHONY: aurora-start
+aurora-start:  ## Start the Aurora frontend on port 3100
+	$(MAKE) -C "./aurora/" start
+
+.PHONY: aurora-test
+aurora-test:  ## Test the Aurora add-on
+	@echo "Test Aurora"
+	$(MAKE) -C "./aurora/" ci-test
+
+###########################################
+# Backend: collective.imageeditor
+###########################################
+.PHONY: backend-install
+backend-install:  ## Create virtualenv and install Plone with collective.imageeditor
+	$(MAKE) -C "./backend/" install
+
+.PHONY: backend-create-site
+backend-create-site: ## Create a Plone site with collective.imageeditor
+	$(MAKE) -C "./backend/" create-site
+
+.PHONY: backend-start
+backend-start: ## Start Plone Backend on port 8080
+	$(MAKE) -C "./backend/" start
+
+.PHONY: backend-test
+backend-test:  ## Test backend codebase
+	@echo "Test backend"
+	$(MAKE) -C "./backend/" test
+
+###########################################
+# Environment
+###########################################
+.PHONY: install
+install:  ## Install the backend and the frontends
+	@echo "Install Backend & Frontends"
+	$(MAKE) backend-install
+	$(MAKE) volto-install
+	$(MAKE) aurora-install
 
 .PHONY: clean
-clean: ## Clean environment
-	@echo "$(RED)==> Cleaning Volto core and node_modules$(RESET)"
-	rm -rf core node_modules
+clean:  ## Clean installation
+	@echo "Clean installation"
+	$(MAKE) -C "./backend/" clean
+	$(MAKE) -C "./volto/" clean
 
-.PHONY: install
-install: ## Installs the add-on in a development environment
-	@echo "$(GREEN)Install$(RESET)"
-	pnpm dlx mrs-developer missdev --no-config --fetch-https
-	pnpm i
-	make build-deps
-
-.PHONY: start
-start: ## Starts Volto, allowing reloading of the add-on during development
-	pnpm start
-
-.PHONY: build
-build: ## Build a production bundle for distribution of the project with the add-on
-	pnpm build
-
-core/packages/registry/dist: $(shell find core/packages/registry/src -type f)
-	pnpm --filter @plone/registry build
-
-core/packages/components/dist: $(shell find core/packages/components/src -type f)
-	pnpm --filter @plone/components build
-
-packages/image-editor-core/dist: $(shell find packages/image-editor-core/src -type f)
-	pnpm --filter @plone-collective/image-editor-core build
-
-.PHONY: build-deps
-build-deps: core/packages/registry/dist core/packages/components/dist packages/image-editor-core/dist ## Build dependencies
-
-.PHONY: i18n
-i18n: ## Sync i18n
-	pnpm --filter $(ADDON_NAME) i18n
-
-.PHONY: ci-i18n
-ci-i18n: ## Check if i18n is not synced
-	pnpm --filter $(ADDON_NAME) i18n && git diff -G'^[^\"POT]' --exit-code
-
+###########################################
+# QA
+###########################################
 .PHONY: format
-format: ## Format codebase
-	pnpm prettier:fix
-	pnpm lint:fix
-	pnpm stylelint:fix
+format:  ## Format codebase
+	@echo "Format the codebase"
+	$(MAKE) -C "./backend/" format
+	$(MAKE) -C "./volto/" format
+	$(MAKE) -C "./aurora/" format
 
 .PHONY: lint
-lint: ## Lint, or catch and remove problems, in code base
-	pnpm lint
-	pnpm prettier
-	pnpm stylelint --allow-empty-input
+lint:  ## Lint codebase
+	@echo "Lint the codebase"
+	$(MAKE) -C "./backend/" lint
+	$(MAKE) -C "./volto/" lint
+	$(MAKE) -C "./aurora/" lint
 
-.PHONY: release
-release: ## Release the add-on on npmjs.org
-	pnpm release
+.PHONY: check
+check:  format lint ## Lint and Format codebase
 
-.PHONY: release-dry-run
-release-dry-run: ## Dry-run the release of the add-on on npmjs.org
-	pnpm release
+###########################################
+# i18n
+###########################################
+.PHONY: i18n
+i18n:  ## Update locales
+	@echo "Update locales"
+	$(MAKE) -C "./volto/" i18n
+	$(MAKE) -C "./aurora/" i18n
 
+###########################################
+# Testing
+###########################################
 .PHONY: test
-test: ## Run unit tests
-	pnpm test
+test:  backend-test volto-test aurora-test ## Test codebase
 
-.PHONY: ci-test
-ci-test: ## Run unit tests in CI
-	# Unit Tests need the i18n to be built
-	VOLTOCONFIG=$(CURRENT_DIR)/volto.config.js pnpm --filter @plone/volto i18n
-	CI=1 pnpm run test
+###########################################
+# Container images
+###########################################
+.PHONY: build-images
+build-images: backend-build-images  ## Build the container images of the backend and the frontends
+	@echo "Build"
+	$(MAKE) -C "./volto/" build-image
+	$(MAKE) -C "./aurora/" build-image
 
-.PHONY: backend-docker-start
-backend-docker-start:	## Starts a Docker-based backend for development
-	@echo "$(GREEN)==> Start Docker-based Plone Backend$(RESET)"
-	docker run -it --rm --name=backend -p 8080:8080 -e SITE=Plone $(DOCKER_IMAGE)
+.PHONY: backend-build-images
+backend-build-images:  ## Build the container images of the backend: production, and acceptance
+	@echo "Build the backend images"
+	@DOCKER_BUILDKIT=1 docker build . -t $(BACKEND_IMAGE_NAME):$(IMAGE_TAG) -f backend/Dockerfile --build-arg PLONE_VERSION=$(PLONE_VERSION)
+	@DOCKER_BUILDKIT=1 docker build . -t $(IMAGE_NAME_PREFIX)-acceptance:$(IMAGE_TAG) -f backend/Dockerfile.acceptance --build-arg PLONE_VERSION=$(PLONE_VERSION)
 
-## Storybook
+###########################################
+# Local stack
+###########################################
+.PHONY: stack-build
+stack-build:  ## Local Stack: Build the images from this checkout
+	@echo "Build the images of the local Docker stack"
+	@$(COMPOSE) build
+
+.PHONY: stack-start
+stack-start:  ## Local Stack: Start Services, with the published images (built if missing)
+	@echo "Start local Docker stack"
+	@$(COMPOSE) up -d
+ifneq (,$(filter volto,$(STACK_PROFILES)))
+	@echo "Now visit: http://$(STACK_VOLTO_HOSTNAME)"
+endif
+ifneq (,$(filter aurora,$(STACK_PROFILES)))
+	@echo "Now visit: http://$(STACK_AURORA_HOSTNAME)"
+endif
+
+.PHONY: stack-create-site
+stack-create-site:  ## Local Stack: Create the site Plone, with collective.imageeditor
+	@echo "Create a new site in the local Docker stack"
+	@$(COMPOSE) run --rm backend ./docker-entrypoint.sh create-site
+
+.PHONY: stack-status
+stack-status:  ## Local Stack: Check Status
+	@echo "Check the status of the local Docker stack"
+	@$(COMPOSE) ps
+
+.PHONY: stack-stop
+stack-stop:  ## Local Stack: Stop Services
+	@echo "Stop local Docker stack"
+	@$(COMPOSE) stop
+
+.PHONY: stack-rm
+stack-rm:  ## Local Stack: Remove Services and Volumes
+	@echo "Remove local Docker stack"
+	@$(COMPOSE) down
+	@echo "Remove local volume data"
+	@docker volume rm $(PROJECT_NAME)_vol-site-data
+
+###########################################
+# Acceptance
+###########################################
+.PHONY: acceptance-backend-start
+# Both frontends run their acceptance tests against the same acceptance
+# backend, on port 55001.
+acceptance-backend-start: ## Start the acceptance backend on port 55001
+	@echo "Start acceptance backend"
+	$(MAKE) -C "./volto/" acceptance-backend-start
+
+.PHONY: acceptance-volto-dev-start
+acceptance-volto-dev-start: ## Start the Volto frontend for acceptance tests
+	@echo "Start acceptance Volto frontend"
+	$(MAKE) -C "./volto/" acceptance-frontend-dev-start
+
+.PHONY: acceptance-volto-test
+acceptance-volto-test: ## Start the Volto acceptance tests (Playwright) in interactive mode
+	@echo "Start Volto acceptance tests in interactive mode"
+	$(MAKE) -C "./volto/" acceptance-test
+
+.PHONY: acceptance-aurora-dev-start
+acceptance-aurora-dev-start: ## Start the Aurora frontend for acceptance tests
+	@echo "Start acceptance Aurora frontend"
+	$(MAKE) -C "./aurora/" acceptance-frontend-dev-start
+
+.PHONY: acceptance-aurora-test
+acceptance-aurora-test: ## Start the Aurora acceptance tests (Playwright) in interactive mode
+	@echo "Start Aurora acceptance tests in interactive mode"
+	$(MAKE) -C "./aurora/" acceptance-test
+
+############################################
+# Storybook
+############################################
+# The Aurora app's Storybook shows the Volto app's as a reference: one
+# Storybook for the core and both add-ons. Each builds with its own app's
+# Storybook, bundler and React. See "Working on this Storybook" in its guides.
+STORYBOOK_BUILD_DIR := $(CURRENT_DIR)/.storybook-build
+VOLTO_STORYBOOK_PORT := 6006
+
 .PHONY: storybook-start
-storybook-start: ## Start Storybook server on port 6006
-	@echo "$(GREEN)==> Start Storybook$(RESET)"
-	pnpm run storybook
+storybook-start: ## Start the Storybooks of both apps, and open the Aurora app's, on port 6106, which shows the Volto app's
+	@echo "$(GREEN)==> Start the Volto app's Storybook, then the Aurora app's$(RESET)"
+	trap 'kill $$(jobs -p) 2> /dev/null || true' EXIT
+	$(MAKE) -C "./volto/" storybook-start STORYBOOK_ARGS="--ci --no-open" > /dev/null &
+	# The Aurora app's Storybook checks its reference when it starts.
+	echo "Waiting for the Volto app's Storybook on port $(VOLTO_STORYBOOK_PORT)"
+	timeout 900 bash -c 'until curl -sf http://localhost:$(VOLTO_STORYBOOK_PORT)/index.json > /dev/null; do sleep 3; done'
+	VOLTO_STORYBOOK_URL=http://localhost:$(VOLTO_STORYBOOK_PORT) $(MAKE) -C "./aurora/" storybook-start
 
 .PHONY: storybook-build
-storybook-build: ## Build Storybook
-	@echo "$(GREEN)==> Build Storybook$(RESET)"
-	mkdir -p $(CURRENT_DIR)/.storybook-build
-	pnpm run storybook-build -o $(CURRENT_DIR)/.storybook-build
+storybook-build: ## Build the Storybooks of both apps, composed, in .storybook-build
+	@echo "$(GREEN)==> Build the Storybooks of both apps$(RESET)"
+	rm -rf $(STORYBOOK_BUILD_DIR)
+	VOLTO_STORYBOOK_URL=./volto $(MAKE) -C "./aurora/" storybook-build STORYBOOK_BUILD_DIR=$(STORYBOOK_BUILD_DIR)
+	$(MAKE) -C "./volto/" storybook-build STORYBOOK_BUILD_DIR=$(STORYBOOK_BUILD_DIR)/volto
 
-## Acceptance
-.PHONY: acceptance-frontend-dev-start
-acceptance-frontend-dev-start: ## Start acceptance frontend in development mode
-	RAZZLE_API_PATH=http://127.0.0.1:55001/plone pnpm start
-
-.PHONY: acceptance-frontend-prod-start
-acceptance-frontend-prod-start: ## Start acceptance frontend in production mode
-	RAZZLE_API_PATH=$(API_PATH) pnpm build && pnpm start:prod
-
-.PHONY: acceptance-backend-start
-acceptance-backend-start: ## Start backend acceptance server
-	docker run -it --rm -p 55001:55001 $(DOCKER_IMAGE_ACCEPTANCE)
-
-.PHONY: ci-acceptance-backend-start
-ci-acceptance-backend-start: ## Start backend acceptance server in headless mode for CI
-	docker run -i --rm -p 55001:55001 $(DOCKER_IMAGE_ACCEPTANCE)
-
-.PHONY: install-acceptance
-install-acceptance: ## Install the Playwright browsers used by the acceptance tests
-	pnpm exec playwright install --with-deps chromium
-
-.PHONY: acceptance-test
-acceptance-test: ## Start the acceptance tests in interactive (UI) mode
-	API_PATH="$(API_PATH)" pnpm exec playwright test --ui
-
-.PHONY: ci-acceptance-test
-ci-acceptance-test: ## Run the acceptance tests in headless mode for CI
-	API_PATH="$(API_PATH)" PLAYWRIGHT_HTML_OPEN=never pnpm exec playwright test --reporter=list,html
+.PHONY: storybook-test
+storybook-test: ## Test every story of both Storybooks, built in .storybook-build (render, play function, accessibility)
+	$(MAKE) -C "./aurora/" storybook-test STORYBOOK_BUILD_DIR=$(STORYBOOK_BUILD_DIR)

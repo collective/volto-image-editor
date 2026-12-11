@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { FULL_CROP } from '../model/geometry';
 import type {
@@ -9,7 +9,9 @@ import type {
   TextLayer,
 } from '../model/types';
 import { cssFilter } from '../render/filters';
+import { loadImage } from '../render/images';
 import { shapePaint, shapePath } from '../render/shapes';
+import { applySmooth } from '../render/smooth';
 import { decorationOffsets, layoutText, textDefaults } from '../render/text';
 
 export interface LayerViewProps {
@@ -31,6 +33,90 @@ export function imageFrameStyle(crop: Crop): CSSProperties {
   };
 }
 
+const MAX_SMOOTH_PREVIEW = 800;
+
+function SmoothedImage({
+  src,
+  smooth,
+  style,
+  onError,
+}: {
+  src: string;
+  smooth: number;
+  style: CSSProperties;
+  onError: () => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
+  const sourceCache = useRef<{
+    src: string;
+    width: number;
+    height: number;
+    scale: number;
+    pixels: Uint8ClampedArray;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let frame = 0;
+
+    const draw = () => {
+      const cached = sourceCache.current;
+      const canvas = canvasRef.current;
+      if (!active || !cached || cached.src !== src || !canvas) return;
+      if (canvas.width !== cached.width) canvas.width = cached.width;
+      if (canvas.height !== cached.height) canvas.height = cached.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const copy = new Uint8ClampedArray(cached.pixels);
+      applySmooth(copy, cached.width, cached.height, smooth, cached.scale);
+      const imageData = ctx.createImageData(cached.width, cached.height);
+      imageData.data.set(copy);
+      ctx.putImageData(imageData, 0, 0);
+    };
+
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(draw);
+    };
+
+    if (sourceCache.current?.src === src) {
+      schedule();
+    } else {
+      loadImage(src)
+        .then((img) => {
+          if (!active) return;
+          const nw = img.naturalWidth || 1;
+          const nh = img.naturalHeight || 1;
+          const scale = Math.min(1, MAX_SMOOTH_PREVIEW / Math.max(nw, nh));
+          const width = Math.max(1, Math.round(nw * scale));
+          const height = Math.max(1, Math.round(nh * scale));
+          const off = document.createElement('canvas');
+          off.width = width;
+          off.height = height;
+          const ctx = off.getContext('2d', { willReadFrequently: true });
+          if (!ctx) return;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, width, height);
+          const pixels = ctx.getImageData(0, 0, width, height).data;
+          sourceCache.current = { src, width, height, scale, pixels };
+          schedule();
+        })
+        .catch(() => {
+          if (active) onErrorRef.current();
+        });
+    }
+
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+    };
+  }, [src, smooth]);
+
+  return <canvas ref={canvasRef} aria-hidden="true" style={style} />;
+}
+
 function ImageContent({
   layer,
   resolveUrl,
@@ -41,12 +127,27 @@ function ImageContent({
   const [failed, setFailed] = useState<string | null>(null);
   const src = resolveUrl(layer.src);
   const maskUrl = layer.alphaMask ? resolveUrl(layer.alphaMask) : null;
+  const smooth = layer.filters?.smooth ?? 0;
   const radius =
     layer.mask === 'circle'
       ? '50%'
       : layer.mask === 'rounded' && layer.radius
         ? `${layer.radius}px`
         : undefined;
+  const mediaStyle: CSSProperties = {
+    ...imageFrameStyle(layer.crop ?? FULL_CROP),
+    filter: cssFilter(layer.filters),
+    ...(maskUrl
+      ? {
+          maskImage: `url("${maskUrl}")`,
+          WebkitMaskImage: `url("${maskUrl}")`,
+          maskSize: '100% 100%',
+          WebkitMaskSize: '100% 100%',
+          maskRepeat: 'no-repeat',
+          WebkitMaskRepeat: 'no-repeat',
+        }
+      : {}),
+  };
   return (
     <div className="ie-layer-clip" style={{ borderRadius: radius }}>
       <div
@@ -60,25 +161,19 @@ function ImageContent({
       >
         {failed === src ? (
           <div className="ie-layer-broken" />
+        ) : smooth > 0 ? (
+          <SmoothedImage
+            src={src}
+            smooth={smooth}
+            style={mediaStyle}
+            onError={() => setFailed(src)}
+          />
         ) : (
           <img
             src={src}
             alt=""
             draggable={false}
-            style={{
-              ...imageFrameStyle(layer.crop ?? FULL_CROP),
-              filter: cssFilter(layer.filters),
-              ...(maskUrl
-                ? {
-                    maskImage: `url("${maskUrl}")`,
-                    WebkitMaskImage: `url("${maskUrl}")`,
-                    maskSize: '100% 100%',
-                    WebkitMaskSize: '100% 100%',
-                    maskRepeat: 'no-repeat',
-                    WebkitMaskRepeat: 'no-repeat',
-                  }
-                : {}),
-            }}
+            style={mediaStyle}
             onError={() => setFailed(src)}
           />
         )}

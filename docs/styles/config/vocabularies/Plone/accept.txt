@@ -12,6 +12,7 @@ bugfix
 buildout
 cacheable
 CommonJS
+Corepack
 doctest
 folderish
 fieldset
@@ -32,10 +33,12 @@ prerendered
 programatically
 [Qq]uerystring
 Razzle
+repoplone
 [Rr]enderer
 RichText
 Sass
 Schuko
+Stylelint
 subfolder
 [Tt]owncrier
 transpile[dr]{0,1}

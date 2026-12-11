@@ -7,7 +7,7 @@
   <genericsetup:registerProfile
       name="default"
       title="Image editor for Plone: Install"
-      description="Layered image designs, editor settings and background removal for volto-image-editor."
+      description="Layered image designs, editor settings and background removal for plone-image-editor."
       provides="Products.GenericSetup.interfaces.EXTENSION"
       directory="profiles/default"
       />

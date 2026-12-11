@@ -1,8 +1,0 @@
-packages:
-  # all packages in direct subdirs of packages/
-  - 'core/packages/*'
-  - 'packages/*'
-  - 'packages/**/packages/*'
-  # The Aurora add-on needs React 19 and the Aurora packages: it is developed
-  # inside an Aurora workspace, see packages/aurora-image-editor/README.md.
-  - '!packages/aurora-image-editor'

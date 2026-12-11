@@ -1,0 +1,1 @@
+Bundled the React of the Volto project with the editor's core, through `razzle.extend.js`: in this repository, the core is shared with the Plone Aurora app, whose React 19 could otherwise reach the editor. @Humanaice

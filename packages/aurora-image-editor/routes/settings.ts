@@ -13,8 +13,8 @@ export async function loader({
   try {
     const { data } = await cli.getImageEditorSettings();
     return Response.json(data);
-  } catch (error: any) {
-    const status = Number(error?.status);
+  } catch (error) {
+    const status = Number((error as { status?: unknown } | null)?.status);
     return Response.json(null, {
       status: status >= 400 && status < 600 ? status : 502,
     });

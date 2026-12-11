@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    "description": "Getting started with Volto Image Editor and collective.imageeditor"
-    "property=og:description": "Getting started with Volto Image Editor and collective.imageeditor"
+    "description": "Getting started with Plone Image Editor and collective.imageeditor"
+    "property=og:description": "Getting started with Plone Image Editor and collective.imageeditor"
     "property=og:title": "Getting started"
-    "keywords": "Plone, Volto Image Editor, tutorial, installation"
+    "keywords": "Plone, Plone Image Editor, tutorial, installation"
 ---
 
 # Getting started
@@ -54,9 +54,9 @@ Restart the Plone backend, open **Site Setup → Add-ons**, and activate **Image
 
 1. Create or edit an **Image** content item in Volto.
 2. Upload a PNG, JPEG, WebP, or GIF image.
-3. Click **Edit image** below the preview.
-4. Click **Add text** in the toolbar, type a headline, and pick a color with the Plone ColorPicker.
+3. Select **Edit image** below the preview.
+4. Select **Add text** in the toolbar, type a headline, and pick a color with the Plone ColorPicker.
 5. Add a shape or another image, then reorder layers using the up/down arrows or by dragging rows in the **Layers** panel.
-6. Click **Save** in the editor, then save the Plone Image content item.
+6. Select **Save** in the editor, then save the Plone Image content item.
 
-When you edit that content item again and click **Edit image**, all of your layers reopen intact.
+When you edit that content item again and select **Edit image**, all of your layers reopen intact.

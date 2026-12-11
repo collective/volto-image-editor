@@ -26,14 +26,8 @@ The add-on registers its enhanced `FileWidget` for `widget.file`, `type.object`,
 
 ## Plone Aurora frontend
 
-Add `@plone-collective/aurora-image-editor` to `apps/aurora/package.json` and list it **after** `@plone/cmsui` in `apps/aurora/registry.config.ts`:
-
-```ts
-const addons = [
-  '@plone/cmsui',
-  '@plone-collective/aurora-image-editor',
-];
-```
+Add `@plone-collective/aurora-image-editor` to the Aurora app, and list it after `@plone/cmsui` in its `registry.config.ts`.
+{doc}`install-in-aurora` shows the steps.
 
 ## Plone backend (`collective.imageeditor`)
 

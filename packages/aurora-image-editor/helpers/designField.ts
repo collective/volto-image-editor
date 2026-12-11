@@ -5,6 +5,8 @@ export const DESIGN_FIELD = 'image_design';
 /** The image field the design belongs to. */
 export const DESIGN_OF = 'image';
 
+// The forms of any content type: their values have no type in common.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyForm = FormApi<any>;
 
 /** The forms whose schema has the design field, as its widget reports. */

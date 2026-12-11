@@ -112,9 +112,10 @@ create-site: $(VENV_FOLDER) instance/etc/zope.ini ## Create a new site from scra
 
 # QA
 .PHONY: lint
-lint: ## Check and fix code base according to Plone standards
+lint: ## Check the code base against Plone standards, without changing it (make format fixes it)
 	@echo "$(GREEN)==> Lint codebase$(RESET)"
-	@uvx ruff@latest check --fix --config $(BACKEND_FOLDER)/pyproject.toml
+	@uvx ruff@latest check --no-fix --config $(BACKEND_FOLDER)/pyproject.toml
+	@uvx ruff@latest format --check --config $(BACKEND_FOLDER)/pyproject.toml
 	@uvx pyroma@latest -d .
 	@uvx check-python-versions@latest .
 	@uvx zpretty@latest --check src
@@ -146,6 +147,13 @@ i18n: $(VENV_FOLDER) ## Update locales
 .PHONY: test
 test: $(VENV_FOLDER) ## run tests
 	@$(BIN_FOLDER)/pytest
+
+# Acceptance
+ACCEPTANCE_LAYER ?= $(PACKAGE_NAME).testing.ACCEPTANCE_TESTING
+
+.PHONY: acceptance-backend-start
+acceptance-backend-start: $(VENV_FOLDER) ## Start the acceptance server of the frontends' tests on port 55001
+	ZSERVER_HOST=0.0.0.0 ZSERVER_PORT=55001 $(BIN_FOLDER)/robot-server $(ACCEPTANCE_LAYER)
 
 .PHONY: test-coverage
 test-coverage: $(VENV_FOLDER) ## run tests with coverage

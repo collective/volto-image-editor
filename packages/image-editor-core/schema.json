@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://collective.github.io/volto-image-editor/design.schema.json",
+  "$id": "https://collective.github.io/plone-image-editor/design.schema.json",
   "title": "Image editor design",
   "description": "A layered design: the canvas and the layers drawn on it, bottom first. Coordinates and sizes are canvas pixels; rotation is in degrees, clockwise, around the layer's center.",
   "type": "object",
@@ -97,7 +97,8 @@
             "contrast": { "type": "number", "minimum": -100, "maximum": 100 },
             "saturation": { "type": "number", "minimum": -100, "maximum": 100 },
             "hue": { "type": "number", "minimum": -180, "maximum": 180 },
-            "blur": { "type": "number", "minimum": 0, "maximum": 50 }
+            "blur": { "type": "number", "minimum": 0, "maximum": 50 },
+            "smooth": { "type": "number", "minimum": 0, "maximum": 100 }
           }
         }
       }

@@ -1,10 +1,10 @@
-# Volto Image Editor (@plone-collective/volto-image-editor)
+# Plone Image Editor
 
 A layered, accessible image editor for Plone: images, text and shapes on a canvas, right in the image fields of your content.
 
 [![npm](https://img.shields.io/npm/v/@plone-collective/volto-image-editor)](https://www.npmjs.com/package/@plone-collective/volto-image-editor)
-[![](https://img.shields.io/badge/-Storybook-ff4785?logo=Storybook&logoColor=white&style=flat-square)](https://collective.github.io/volto-image-editor/)
-[![Code analysis checks](https://github.com/collective/volto-image-editor/actions/workflows/main.yml/badge.svg)](https://github.com/collective/volto-image-editor/actions/workflows/main.yml)
+[![](https://img.shields.io/badge/-Storybook-ff4785?logo=Storybook&logoColor=white&style=flat-square)](https://collective.github.io/plone-image-editor/)
+[![Code analysis checks](https://github.com/collective/plone-image-editor/actions/workflows/main.yml/badge.svg)](https://github.com/collective/plone-image-editor/actions/workflows/main.yml)
 
 ## ✨ Features
 
@@ -38,7 +38,7 @@ The editor has no runtime dependencies besides React: no cropper, canvas or icon
 
 ## 🧩 How it is made
 
-This repository holds four packages:
+This repository holds four packages, released together in the same version:
 
 | Package | What it is |
 | --- | --- |
@@ -140,55 +140,88 @@ The editor's colors and sizes are CSS custom properties on `.ie-editor`, such as
 
 ## 🛠️ Development
 
-Development uses pnpm workspaces and `mrs-developer`, with Volto 19.
+The repository is a monorepo, managed with [repoplone](https://pypi.org/project/repoplone/) and described in `repository.toml`:
+
+| Folder | What it is |
+| --- | --- |
+| `packages/` | The packages: `image-editor-core`, `volto-image-editor`, and `aurora-image-editor`. |
+| `volto/` | The Volto app that develops the Volto add-on and the core: its own pnpm workspace, with Volto 19 checked out in `volto/core` by `mrs-developer`. |
+| `aurora/` | The Plone Aurora app that develops the Aurora add-on: its own pnpm workspace, with React 19 and the released Aurora packages. |
+| `backend/` | The backend add-on, `collective.imageeditor`, with its own virtual environment. |
+
+The root `Makefile` runs the targets of each folder: `make help` lists them.
 
 ### 📋 Prerequisites
 
 - An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
-- [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm), [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 22 or newer
-- [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make), [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
-- [uv](https://docs.astral.sh/uv/), for the backend
-- [Docker](https://docs.docker.com/get-started/get-docker/), for the acceptance backend (optional)
+- [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm), [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 24 or newer
+- [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make), [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git), and [jq](https://jqlang.org/)
+- [uv](https://docs.astral.sh/uv/), for the backend and to read `repository.toml`
+- [Docker](https://docs.docker.com/get-started/get-docker/), for the container images (optional)
 
 ### 📦 Installation
 
 ```shell
-git clone https://github.com/collective/volto-image-editor.git
-cd volto-image-editor
-make install                 # Volto, the frontend packages, and the core's build
-make -C backend install      # the backend add-on, in backend/.venv
+git clone https://github.com/collective/plone-image-editor.git
+cd plone-image-editor
+make install                 # the backend add-on in backend/.venv, and the Volto and Aurora apps, with the core's build
 ```
 
 ### 🚦 Start developing
 
 ```shell
-make -C backend create-site  # once: a site at http://localhost:8080/Plone (admin/admin)
-make -C backend start        # the backend, with collective.imageeditor
-make start                   # Volto at http://localhost:3000
-pnpm dev:core                # rebuilds the core when it changes
+make backend-create-site     # once: a site at http://localhost:8080/Plone (admin/admin)
+make backend-start           # the backend, with collective.imageeditor
+make volto-start             # Volto at http://localhost:3000
+make aurora-start            # Plone Aurora at http://localhost:3100
+pnpm -C volto dev:core       # rebuilds the core when it changes
 ```
 
 ### ✅ Checks
 
 ```shell
-make lint                    # ESLint, Prettier and Stylelint
+make lint                    # the backend's lint, and ESLint, Prettier and Stylelint in both apps (and tsc in the Volto app)
 make format
-make test                    # the core's and the Volto add-on's unit tests
-make i18n                    # the Volto add-on's messages
-make storybook-start         # the editor's stories, on port 6006
-make -C backend lint test    # the backend's lint and tests (100% coverage)
+make test                    # the backend's tests, and the unit tests of the core and both add-ons
+make i18n                    # the Volto add-on's messages, and a check of the Aurora add-on's
+make -C aurora typecheck     # tsc on the Aurora app and add-on
+make storybook-start         # both apps' Storybooks, composed, on port 6106
+make storybook-build         # both, composed, in .storybook-build
+make storybook-test          # every story of the build: render, play functions, accessibility
 ```
 
+The Storybook is the Aurora app's: the guides, the core's stories and the Aurora add-on's, with the Volto app's Storybook shown in it as a reference.
+See its guide **Working on this Storybook**.
+
 The core's own texts are in `packages/image-editor-core/src/i18n/locales/`, one JSON file per language; a unit test checks that every language has every message.
+
+Each change needs a news fragment in the `news/` folder of the package it changes, or in the root `news/` folder for the repository itself.
+`uvx --prerelease=allow repoplone changelog check` tells which are missing.
 
 ### 🧪 Acceptance tests
 
 ```shell
-make install-acceptance           # the Playwright browser
-make acceptance-backend-start     # a Plone acceptance backend on port 55001
-make acceptance-frontend-dev-start
-make acceptance-test              # or make ci-acceptance-test, headless
+make -C volto install-acceptance  # the Playwright browser
+make acceptance-backend-start     # the acceptance server of collective.imageeditor, from backend/, on port 55001
+make acceptance-volto-dev-start
+make acceptance-volto-test        # or make -C volto ci-acceptance-test, headless
+make acceptance-aurora-dev-start  # the same, for Plone Aurora on port 3100
+make acceptance-aurora-test
 ```
+
+### 🚢 Releases
+
+The four packages share one version, in `version.txt`: `2.0.0a1` for the backend, `2.0.0-alpha.1` for the npm packages.
+A maintainer cuts a release with [repoplone](https://github.com/plone/repoplone), which sets that version in every package, builds the changelogs from the news fragments, tags the release and creates it on GitHub:
+
+```shell
+uvx repoplone@2.0.0a3 release --dry-run a   # the next alpha, without committing, tagging or publishing
+uvx repoplone@2.0.0a3 release a
+```
+
+Publishing the GitHub release runs the `release.yml` workflow, which publishes `collective.imageeditor` to PyPI, and the core and both add-ons to npm, the core first.
+Both registries use trusted publishing: each package needs a trusted publisher for this repository, the `release.yml` workflow and the `release` environment.
+A pre-release goes to the npm dist-tag named after it, such as `alpha`.
 
 ## 📄 License
 
@@ -200,11 +233,11 @@ The development of this add-on was supported by:
 
 <div style="text-align:center;">
     <div>
-        <img src="https://raw.githubusercontent.com/collective/volto-image-editor/refs/heads/main/docs/docs/_static/ifpb-icon.svg" height="50px" style="max-height:50px">
+        <img src="https://raw.githubusercontent.com/collective/plone-image-editor/refs/heads/main/docs/docs/_static/ifpb-icon.svg" height="50px" style="max-height:50px">
         <h3>Instituto Federal da Paraíba</h3>
     </div>
     <div>
-        <img src="https://raw.githubusercontent.com/collective/volto-image-editor/refs/heads/main/docs/docs/_static/logo-simples.svg"  height="50px" style="max-height:50px">
+        <img src="https://raw.githubusercontent.com/collective/plone-image-editor/refs/heads/main/docs/docs/_static/logo-simples.svg"  height="50px" style="max-height:50px">
         <h3>Simples Consultoria</h3>
     </div>
 </div>

@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    "description": "Glossary of Volto Image Editor terms"
-    "property=og:description": "Glossary of Volto Image Editor terms"
+    "description": "Glossary of Plone Image Editor terms"
+    "property=og:description": "Glossary of Plone Image Editor terms"
     "property=og:title": "Glossary"
-    "keywords": "Plone, Volto Image Editor, glossary"
+    "keywords": "Plone, Plone Image Editor, glossary"
 ---
 
 # Glossary

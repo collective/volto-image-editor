@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    "description": "Volto Image Editor reference documentation"
-    "property=og:description": "Volto Image Editor reference documentation"
+    "description": "Plone Image Editor reference documentation"
+    "property=og:description": "Plone Image Editor reference documentation"
     "property=og:title": "Reference"
-    "keywords": "Plone, Volto Image Editor, reference, API, schema"
+    "keywords": "Plone, Plone Image Editor, reference, API, schema"
 ---
 
 # Reference

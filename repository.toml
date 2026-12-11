@@ -1,0 +1,83 @@
+spec_version = "2"
+
+[repository]
+name = "plone-image-editor"
+changelog = "CHANGELOG.md"
+version = "version.txt"
+version_format = "semver"
+container_images_prefix = "ghcr.io/collective/plone-image-editor"
+
+[repository.towncrier]
+section = "Repository"
+settings = "towncrier.toml"
+
+# The backend add-on, collective.imageeditor, is developed in its own folder.
+[[component]]
+name = "backend"
+type = "python-plone"
+path = "backend"
+changelog_package = "collective.imageeditor"
+
+[[component]]
+name = "volto"
+type = "node-volto"
+path = "volto"
+changelog_package = "@plone-collective/volto-image-editor"
+
+[[component]]
+name = "aurora"
+type = "node-aurora"
+path = "aurora"
+changelog_package = "@plone-collective/aurora-image-editor"
+
+[[package]]
+type = "python-plone"
+name = "collective.imageeditor"
+path = "backend"
+code_path = "src/collective/imageeditor"
+changelog = "backend/CHANGELOG.md"
+towncrier.settings = "backend/pyproject.toml"
+components = ["backend"]
+
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"
+
+[[package]]
+type = "node-volto"
+name = "@plone-collective/volto-image-editor"
+path = "packages/volto-image-editor"
+code_path = "src"
+changelog = "packages/volto-image-editor/CHANGELOG.md"
+towncrier.settings = "packages/volto-image-editor/towncrier.toml"
+components = ["volto"]
+
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"
+
+[[package]]
+type = "node-aurora"
+name = "@plone-collective/aurora-image-editor"
+path = "packages/aurora-image-editor"
+code_path = "."
+changelog = "packages/aurora-image-editor/CHANGELOG.md"
+towncrier.settings = "packages/aurora-image-editor/towncrier.toml"
+components = ["aurora"]
+
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"
+
+[[package]]
+type = "node"
+name = "@plone-collective/image-editor-core"
+path = "packages/image-editor-core"
+code_path = "src"
+changelog = "packages/image-editor-core/CHANGELOG.md"
+towncrier.settings = "packages/image-editor-core/towncrier.toml"
+components = ["volto", "aurora"]
+
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"

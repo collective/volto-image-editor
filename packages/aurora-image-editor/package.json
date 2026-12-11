@@ -1,6 +1,6 @@
 {
   "name": "@plone-collective/aurora-image-editor",
-  "version": "1.0.0-alpha.0",
+  "version": "2.0.0-alpha.0",
   "description": "A layered, accessible image editor for Plone Aurora: images, text and shapes on a canvas, in the image fields of your content.",
   "license": "MIT",
   "type": "module",
@@ -15,14 +15,14 @@
     "name": "Simples Consultoria",
     "url": "https://simplesconsultoria.com.br/"
   },
-  "homepage": "https://github.com/collective/volto-image-editor#readme",
+  "homepage": "https://github.com/collective/plone-image-editor#readme",
   "repository": {
     "type": "git",
-    "url": "git@github.com:collective/volto-image-editor",
+    "url": "git+https://github.com/collective/plone-image-editor.git",
     "directory": "packages/aurora-image-editor"
   },
   "bugs": {
-    "url": "https://github.com/collective/volto-image-editor/issues"
+    "url": "https://github.com/collective/plone-image-editor/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -39,6 +39,7 @@
     "styles",
     "!**/*.test.ts",
     "!**/*.test.tsx",
+    "!**/*.stories.tsx",
     "README.md",
     "CHANGELOG.md"
   ],
@@ -47,29 +48,35 @@
     "check:ts": "tsc --project tsconfig.check.json"
   },
   "dependencies": {
-    "@plone-collective/image-editor-core": "^2.0.0-alpha.0"
+    "@plone-collective/image-editor-core": "workspace:^"
   },
   "peerDependencies": {
-    "@plone/aurora": ">=1.0.0-alpha.24",
-    "@plone/client": ">=2.0.0-alpha.11",
-    "@plone/cmsui": ">=1.0.0-alpha.17",
-    "@plone/helpers": ">=2.0.0-alpha.12",
-    "@plone/quanta": ">=1.0.0-alpha.5",
-    "@plone/registry": ">=4.0.0-alpha.8",
+    "@plone/aurora": ">=1.0.0-alpha.24 <2",
+    "@plone/client": ">=2.0.0-alpha.11 <3",
+    "@plone/cmsui": ">=1.0.0-alpha.17 <2",
+    "@plone/helpers": ">=2.0.0-alpha.12 <3",
+    "@plone/quanta": ">=1.0.0-alpha.5 <2",
+    "@plone/registry": ">=4.0.0-alpha.8 <5",
     "react": "^19.1.0",
+    "react-aria-components": "^1.17.0",
     "react-dom": "^19.1.0",
     "react-i18next": ">=15.4.1",
     "react-router": ">=8.5.0"
   },
   "devDependencies": {
+    "@plone/quanta": "catalog:",
     "@plone/types": ">=3.0.0-alpha.10",
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
+    "@types/jest-axe": "^3.5.9",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "i18next": "catalog:",
+    "jest-axe": "^8.0.0",
     "jsdom": "^28.1.0",
+    "react-aria-components": "catalog:",
+    "react-i18next": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

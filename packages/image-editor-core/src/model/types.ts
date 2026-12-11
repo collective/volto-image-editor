@@ -32,6 +32,7 @@ export interface ImageFilters {
   saturation?: number;
   hue?: number;
   blur?: number;
+  smooth?: number;
 }
 
 /** The part of the source shown, as fractions of its width and height. */

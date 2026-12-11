@@ -15,7 +15,8 @@ const SHA = 'f'.repeat(64);
 
 const contextWith = (client: Record<string, unknown>) => {
   const context = new RouterContextProvider();
-  context.set(ploneClientContext, client as any);
+  // A stand-in with only the methods the routes call.
+  context.set(ploneClientContext, client as never);
   return context;
 };
 
@@ -30,7 +31,7 @@ const args = (
     params: splat === undefined ? {} : { '*': splat },
     pattern: '',
     url: new URL(request.url),
-  }) as any;
+  }) as never;
 
 afterEach(() => {
   vi.unstubAllGlobals();

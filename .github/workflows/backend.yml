@@ -1,39 +1,44 @@
 name: Backend
 
+# collective.imageeditor, in `backend`: lint, tests on each Plone and Python
+# version it declares, and its container image. Called by main.yml when the
+# backend changes.
 on:
-  push:
-    paths:
-      - 'backend/**'
-      - '.github/workflows/backend.yml'
-  pull_request:
-    paths:
-      - 'backend/**'
-      - '.github/workflows/backend.yml'
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      base-tag:
+        required: true
+        type: string
+      image-name-prefix:
+        required: true
+        type: string
+      image-name-suffix:
+        required: true
+        type: string
+      plone-version:
+        description: "Plone version of the container image"
+        required: true
+        type: string
 
 defaults:
   run:
     working-directory: backend
 
 jobs:
-  test:
-    name: Lint and test (Python ${{ matrix.python-version }})
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ['3.11', '3.12', '3.13']
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: '3.13'
 
       - name: Install
-        run: make install PYTHON_VERSION=${{ matrix.python-version }}
+        run: make install PYTHON_VERSION=3.13
 
       - name: Lint
         run: make lint
@@ -44,9 +49,76 @@ jobs:
       - name: Coverage pragmas
         run: make check-pragmas
 
+  test:
+    name: Test (Plone ${{ matrix.plone-version }}, Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # The Plone and Python versions that pyproject.toml declares. Plone 6.1
+      # supports Python up to 3.13.
+      matrix:
+        plone-version: ['6.1.6', '6.2.3']
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+        exclude:
+          - plone-version: '6.1.6'
+            python-version: '3.14'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: make install PYTHON_VERSION=${{ matrix.python-version }} PLONE_VERSION=${{ matrix.plone-version }}
+
       - name: Test
         run: make test-coverage
 
-      - name: News fragments
-        if: github.event_name == 'pull_request'
-        run: uvx towncrier check --compare-with origin/${{ github.base_ref }}
+  release:
+    name: Build and publish container image
+    uses: plone/meta/.github/workflows/container-image-build-push.yml@2.x
+    needs:
+      - lint
+      - test
+    permissions:
+      contents: read
+      packages: write
+    with:
+      base-tag: ${{ inputs.base-tag }}
+      image-name-prefix: ${{ inputs.image-name-prefix }}
+      image-name-suffix: ${{ inputs.image-name-suffix }}
+      # The image builds from the repository root, as the frontends' do.
+      working-directory: "."
+      dockerfile: backend/Dockerfile
+      build-args: |
+        PLONE_VERSION=${{ inputs.plone-version }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets:
+      username: ${{ github.actor }}
+      password: ${{ secrets.GITHUB_TOKEN }}
+
+  report:
+    name: Final report
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    needs:
+      - lint
+      - test
+      - release
+    # This job has no checkout, so the backend folder of the workflow's
+    # defaults does not exist here.
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Write report
+        run: |
+          echo '# Backend Report' >> $GITHUB_STEP_SUMMARY
+          echo '| Job ID | Conclusion |' >> $GITHUB_STEP_SUMMARY
+          echo '| --- | --- |' >> $GITHUB_STEP_SUMMARY
+          echo '| lint | ${{ needs.lint.result }} |' >> $GITHUB_STEP_SUMMARY
+          echo '| test | ${{ needs.test.result }} |' >> $GITHUB_STEP_SUMMARY
+          echo '| release | ${{ needs.release.result }} |' >> $GITHUB_STEP_SUMMARY
