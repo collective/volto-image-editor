@@ -154,7 +154,7 @@ The root `Makefile` runs the targets of each folder: `make help` lists them.
 ### 📋 Prerequisites
 
 - An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
-- [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm), [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 22 or newer
+- [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm), [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 24 or newer
 - [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make), [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git), and [jq](https://jqlang.org/)
 - [uv](https://docs.astral.sh/uv/), for the backend and to read `repository.toml`
 - [Docker](https://docs.docker.com/get-started/get-docker/), for the container images (optional)

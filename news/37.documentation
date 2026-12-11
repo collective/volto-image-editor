@@ -1,0 +1,1 @@
+Added a contributing guide, a guide to install the add-on in Plone Aurora, and a guide to upgrade from 1.x to 2.0. CI now builds the documentation with warnings as errors, checks its links, and runs Vale. @Humanaice

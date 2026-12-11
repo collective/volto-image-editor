@@ -9,9 +9,9 @@ myst:
 
 # Plone Image Editor
 
-**Plone Image Editor** (`@plone-collective/volto-image-editor`) is a layered, accessible image editor for {term}`Plone` frontends ({term}`Volto` and {term}`Aurora`), paired with the optional [`collective.imageeditor`](https://github.com/collective/plone-image-editor/tree/main/backend) backend add-on.
+**Plone Image Editor** is a layered, accessible image editor for {term}`Plone` frontends ({term}`Volto` and {term}`Aurora`), paired with the optional [`collective.imageeditor`](https://github.com/collective/plone-image-editor/tree/main/backend) backend add-on.
 
-Editors click **Edit image** right next to an image field to compose images, text, and shapes on a canvas, crop and adjust pictures, remove or refine backgrounds with AI, magic wand, and brush tools, edit animated GIFs, and save both the flattened image and its editable layers.
+Editors select **Edit image** right next to an image field to compose images, text, and shapes on a canvas, crop and adjust pictures, remove or refine backgrounds with AI, magic wand, and brush tools, edit animated GIFs, and save both the flattened image and its editable layers.
 
 ## Key capabilities
 
@@ -28,6 +28,7 @@ Editors click **Edit image** right next to an image field to compose images, tex
 - **{doc}`how-to-guides/index`**: Practical guides for installation, editing layers and GIFs, background removal, and theming/customization.
 - **{doc}`concepts/index`**: How the four-package architecture, design JSON, `alphaMask` blob storage, and GIF pipeline work.
 - **{doc}`reference/index`**: Configuration options, REST API endpoints, design JSON schema, and `@plone-collective/image-editor-core` API.
+- **{doc}`contributing/index`**: Set up the repository, check a change, and release the packages.
 
 ```{toctree}
 :caption: Tutorials
@@ -67,4 +68,12 @@ reference/index
 :hidden: true
 
 glossary
+```
+
+```{toctree}
+:caption: Contributing
+:maxdepth: 2
+:hidden: true
+
+contributing/index
 ```

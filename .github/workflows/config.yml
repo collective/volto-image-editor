@@ -28,6 +28,9 @@ on:
       storybook:
         description: "Flag reporting if we should build the Storybooks"
         value: ${{ jobs.config.outputs.storybook }}
+      docs:
+        description: "Flag reporting if we should build and check the documentation"
+        value: ${{ jobs.config.outputs.docs }}
       storybook-deploy:
         description: "Whether to deploy the Storybooks or not"
         value: ${{ jobs.config.outputs.storybook-deploy }}
@@ -61,6 +64,7 @@ jobs:
       volto: ${{ steps.filter.outputs.volto == 'true' || steps.filter.outputs.ci == 'true' }}
       aurora: ${{ steps.filter.outputs.aurora == 'true' || steps.filter.outputs.ci == 'true' }}
       storybook: ${{ steps.filter.outputs.storybook == 'true' || steps.filter.outputs.ci == 'true' }}
+      docs: ${{ steps.filter.outputs.docs == 'true' || steps.filter.outputs.ci == 'true' }}
       storybook-deploy: ${{ steps.vars.outputs.storybook-deploy }}
       base-tag: ${{ steps.vars.outputs.base-tag }}
       image-name-prefix: ${{ steps.repoplone.outputs.image-name-prefix }}
@@ -106,6 +110,8 @@ jobs:
               - 'aurora/**'
               - 'packages/**'
               - '.github/workflows/storybook.yml'
+            docs:
+              - 'docs/**'
 
       - name: Test vars
         run: |
@@ -120,4 +126,5 @@ jobs:
           echo 'Paths - aurora: ${{ steps.filter.outputs.aurora }}'
           echo 'Paths - ci: ${{ steps.filter.outputs.ci }}'
           echo 'Paths - storybook: ${{ steps.filter.outputs.storybook }}'
+          echo 'Paths - docs: ${{ steps.filter.outputs.docs }}'
           echo 'storybook-deploy: ${{ steps.vars.outputs.storybook-deploy }}'

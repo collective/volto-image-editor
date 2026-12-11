@@ -73,6 +73,15 @@ jobs:
     permissions:
       contents: write
 
+  docs:
+    name: "Documentation"
+    uses: ./.github/workflows/docs.yml
+    needs:
+      - config
+    with:
+      python-version: ${{ needs.config.outputs.python-version }}
+    if: ${{ needs.config.outputs.docs == 'true' }}
+
   report:
     name: "Final report"
     if: ${{ always() }}
@@ -83,6 +92,7 @@ jobs:
       - volto
       - aurora
       - storybook
+      - docs
     steps:
       - name: Write report
         run: |
@@ -94,3 +104,4 @@ jobs:
           echo '| volto | ${{ needs.volto.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| aurora | ${{ needs.aurora.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| storybook | ${{ needs.storybook.result }} |' >> $GITHUB_STEP_SUMMARY
+          echo '| docs | ${{ needs.docs.result }} |' >> $GITHUB_STEP_SUMMARY

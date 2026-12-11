@@ -15,6 +15,8 @@ Task-oriented guides for installing, editing, removing backgrounds, and customiz
 :maxdepth: 2
 
 install-and-configure
+install-in-aurora
+upgrade-to-2
 edit-images-and-layers
 remove-and-refine-backgrounds
 customize-and-theme
