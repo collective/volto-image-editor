@@ -74,6 +74,13 @@ class AcceptanceLayer(PloneSandboxLayer):
 
 ACCEPTANCE_FIXTURE = AcceptanceLayer()
 
+# The acceptance site without the servers, so pytest checks what the layer
+# sets up (tests/acceptance).
+ACCEPTANCE_INTEGRATION_TESTING = IntegrationTesting(
+    bases=(ACCEPTANCE_FIXTURE,),
+    name="Collective.ImageEditorLayer:AcceptanceIntegrationTesting",
+)
+
 # Not listed in the pytest fixtures (tests/conftest.py): only the robot server
 # loads it, and the settings its tests change must not reach the other tests.
 ACCEPTANCE_TESTING = FunctionalTesting(
