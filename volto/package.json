@@ -2,9 +2,9 @@
   "name": "@plone-collective/volto-image-editor-dev",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "The Volto app of volto-image-editor, to develop the Volto add-on.",
+  "description": "The Volto app of plone-image-editor, to develop the Volto add-on.",
   "author": "Simples Consultoria",
-  "homepage": "https://github.com/collective/volto-image-editor",
+  "homepage": "https://github.com/collective/plone-image-editor",
   "license": "MIT",
   "keywords": [
     "volto-addon",

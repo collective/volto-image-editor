@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    "description": "Conceptual architecture of Volto Image Editor"
-    "property=og:description": "Conceptual architecture of Volto Image Editor"
+    "description": "Conceptual architecture of Plone Image Editor"
+    "property=og:description": "Conceptual architecture of Plone Image Editor"
     "property=og:title": "Concepts"
-    "keywords": "Plone, Volto Image Editor, architecture, concepts"
+    "keywords": "Plone, Plone Image Editor, architecture, concepts"
 ---
 
 # Concepts

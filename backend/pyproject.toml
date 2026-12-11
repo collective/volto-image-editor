@@ -1,7 +1,7 @@
 [project]
 name = "collective.imageeditor"
 dynamic = ["version"]
-description = "Plone backend for volto-image-editor: layered image designs, editor settings and background removal."
+description = "Plone backend for plone-image-editor: layered image designs, editor settings and background removal."
 readme = "README.md"
 license = "GPL-2.0-only"
 requires-python = ">=3.11"
@@ -58,10 +58,10 @@ test = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/collective/volto-image-editor"
+Homepage = "https://github.com/collective/plone-image-editor"
 PyPI = "https://pypi.org/project/collective.imageeditor"
-Source = "https://github.com/collective/volto-image-editor"
-Tracker = "https://github.com/collective/volto-image-editor/issues"
+Source = "https://github.com/collective/plone-image-editor"
+Tracker = "https://github.com/collective/plone-image-editor/issues"
 
 
 [project.entry-points."plone.autoinclude.plugin"]
@@ -94,7 +94,7 @@ filename = "CHANGELOG.md"
 start_string = "<!-- towncrier release notes start -->\n"
 title_format = "## {version} ({project_date})"
 template = "news/.changelog_template.jinja"
-issue_format = "[#{issue}](https://github.com/collective/volto-image-editor/issues/{issue})"
+issue_format = "[#{issue}](https://github.com/collective/plone-image-editor/issues/{issue})"
 underlines = ["", "", ""]
 
 [[tool.towncrier.type]]

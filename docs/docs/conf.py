@@ -1,5 +1,5 @@
 # Configuration file for the Sphinx documentation builder.
-# Volto Image Editor build configuration file
+# Plone Image Editor build configuration file
 
 
 # -- Path setup --------------------------------------------------------------
@@ -19,7 +19,7 @@ from plone_sphinx_theme import __version__
 
 # -- Project information -----------------------------------------------------
 
-project = "Volto Image Editor"
+project = "Plone Image Editor"
 author = "Simples Consultoria"
 trademark_name = "simplesconsultoria"
 now = datetime.now()
@@ -95,7 +95,7 @@ linkcheck_ignore = [
     # Ignore file downloads
     r"^/_static/",
     # Ignore pages that require authentication
-    r"https://github.com/collective/volto-image-editor/issues/new",  # requires auth
+    r"https://github.com/collective/plone-image-editor/issues/new",  # requires auth
     # Ignore github.com pages with anchors
     r"https://github.com/.*#.*",
     # Ignore other specific anchors
@@ -155,7 +155,7 @@ html_theme_options = {
     "icon_links": [
         {
             "name": "GitHub",
-            "url": "https://github.com/collective/volto-image-editor",
+            "url": "https://github.com/collective/plone-image-editor",
             "icon": "fa-brands fa-square-github",
             "type": "fontawesome",
             "attributes": {
@@ -177,12 +177,12 @@ html_theme_options = {
         # },
     ],
     "logo": {
-        "text": "Volto Image Editor",
+        "text": "Plone Image Editor",
     },
     "navigation_with_keys": True,
     "path_to_docs": "docs/docs",
     "repository_branch": "main",
-    "repository_url": "https://github.com/collective/volto-image-editor",
+    "repository_url": "https://github.com/collective/plone-image-editor",
     "search_bar_text": "Search",
     "show_toc_level": 2,
     "use_edit_page_button": True,
@@ -192,12 +192,12 @@ html_theme_options = {
 # suggest edit link
 # remark:  is mandatory in "edit_page_url_template"
 # html_context = {
-#     "edit_page_url_template": "https://github.com/collective/volto-image-editor/edit/main/docs/",
+#     "edit_page_url_template": "https://github.com/collective/plone-image-editor/edit/main/docs/",
 # }
 
 # Announce that we have an opensearch plugin
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#confval-html_use_opensearch
-html_use_opensearch = "https://volto-image-editor.readthedocs.io"
+html_use_opensearch = "https://plone-image-editor.readthedocs.io"
 
 # The name for this set of Sphinx documents.  If None, it defaults to
 # "<project> v<release> documentation".
@@ -235,7 +235,7 @@ autodoc_class_signature = "separated"
 # -- Options for sphinx_sitemap to html -----------------------------
 
 # Used by sphinx_sitemap to generate a sitemap
-html_baseurl = "https://volto-image-editor.readthedocs.io/"
+html_baseurl = "https://plone-image-editor.readthedocs.io/"
 # https://sphinx-sitemap.readthedocs.io/en/latest/advanced-configuration.html#customizing-the-url-scheme
 sitemap_url_scheme = "{link}"
 sitemap_filename = "sitemap-custom.xml"
@@ -283,10 +283,10 @@ mermaid_version = "11.2.0"
 
 
 # -- OpenGraph configuration ----------------------------------
-ogp_site_url = "https://volto-image-editor.readthedocs.io/"
+ogp_site_url = "https://plone-image-editor.readthedocs.io/"
 ogp_description_length = 200
-ogp_image = "https://volto-image-editor.readthedocs.io/_static/logo.svg"
-ogp_site_name = "Volto Image Editor Documentation"
+ogp_image = "https://plone-image-editor.readthedocs.io/_static/logo.svg"
+ogp_site_name = "Plone Image Editor Documentation"
 ogp_type = "website"
 ogp_custom_meta_tags = [
     '<meta property="og:locale" content="en_US" />',
@@ -321,7 +321,7 @@ tippy_props = {
 # -- Options for HTML help output -------------------------------------------------
 
 # Output file base name for HTML help builder.
-htmlhelp_basename = "Volto Image EditorDocumentation"
+htmlhelp_basename = "Plone Image EditorDocumentation"
 
 
 # -- Options for LaTeX output -------------------------------------------------
@@ -331,8 +331,8 @@ htmlhelp_basename = "Volto Image EditorDocumentation"
 latex_documents = [
     (
         "index",
-        "Volto Image EditorDocumentation.tex",
-        "Volto Image Editor Documentation",
+        "Plone Image EditorDocumentation.tex",
+        "Plone Image Editor Documentation",
         "simplesconsultoria community",
         "manual",
     ),

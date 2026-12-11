@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    "description": "Volto Image Editor how-to guides"
-    "property=og:description": "Volto Image Editor how-to guides"
+    "description": "Plone Image Editor how-to guides"
+    "property=og:description": "Plone Image Editor how-to guides"
     "property=og:title": "How-to guides"
-    "keywords": "Plone, Volto Image Editor, how-to guides"
+    "keywords": "Plone, Plone Image Editor, how-to guides"
 ---
 
 # How-to guides

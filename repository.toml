@@ -1,11 +1,11 @@
 spec_version = "2"
 
 [repository]
-name = "volto-image-editor"
+name = "plone-image-editor"
 changelog = "CHANGELOG.md"
 version = "version.txt"
 version_format = "semver"
-container_images_prefix = "ghcr.io/collective/volto-image-editor"
+container_images_prefix = "ghcr.io/collective/plone-image-editor"
 
 [repository.towncrier]
 section = "Repository"

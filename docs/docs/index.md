@@ -3,13 +3,13 @@ myst:
   html_meta:
     "description": "A layered, accessible image editor for Plone (Volto and Aurora) with background removal, magic wand, and animated GIF support."
     "property=og:description": "A layered, accessible image editor for Plone (Volto and Aurora) with background removal, magic wand, and animated GIF support."
-    "property=og:title": "Volto Image Editor"
+    "property=og:title": "Plone Image Editor"
     "keywords": "Plone, Volto, Aurora, Image Editor, documentation, collective.imageeditor"
 ---
 
-# Volto Image Editor
+# Plone Image Editor
 
-**Volto Image Editor** (`@plone-collective/volto-image-editor`) is a layered, accessible image editor for {term}`Plone` frontends ({term}`Volto` and {term}`Aurora`), paired with the optional [`collective.imageeditor`](https://github.com/collective/volto-image-editor/tree/main/backend) backend add-on.
+**Plone Image Editor** (`@plone-collective/volto-image-editor`) is a layered, accessible image editor for {term}`Plone` frontends ({term}`Volto` and {term}`Aurora`), paired with the optional [`collective.imageeditor`](https://github.com/collective/plone-image-editor/tree/main/backend) backend add-on.
 
 Editors click **Edit image** right next to an image field to compose images, text, and shapes on a canvas, crop and adjust pictures, remove or refine backgrounds with AI, magic wand, and brush tools, edit animated GIFs, and save both the flattened image and its editable layers.
 

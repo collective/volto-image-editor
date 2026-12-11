@@ -1,0 +1,1 @@
+Renamed the project to plone-image-editor: the repository and issue links, the container images (`ghcr.io/collective/plone-image-editor-*`), and the `$id` of the design's JSON schema. The npm package of the Volto add-on keeps its name, `@plone-collective/volto-image-editor`. @Humanaice

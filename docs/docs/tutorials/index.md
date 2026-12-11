@@ -1,15 +1,15 @@
 ---
 myst:
   html_meta:
-    "description": "Volto Image Editor tutorials"
-    "property=og:description": "Volto Image Editor tutorials"
+    "description": "Plone Image Editor tutorials"
+    "property=og:description": "Plone Image Editor tutorials"
     "property=og:title": "Tutorials"
-    "keywords": "Plone, Volto Image Editor, tutorials"
+    "keywords": "Plone, Plone Image Editor, tutorials"
 ---
 
 # Tutorials
 
-Learn how to install and use Volto Image Editor from scratch.
+Learn how to install and use Plone Image Editor from scratch.
 
 ```{toctree}
 :maxdepth: 2

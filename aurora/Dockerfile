@@ -28,7 +28,7 @@ EOT
 FROM plone/aurora-prod-config:${AURORA_VERSION}
 
 LABEL maintainer="Simples Consultoria" \
-      org.label-schema.name="volto-image-editor-aurora" \
+      org.label-schema.name="plone-image-editor-aurora" \
       org.label-schema.description="Plone Aurora with the image editor add-on." \
       org.label-schema.vendor="Simples Consultoria"
 

@@ -1,6 +1,6 @@
-# Volto Image Editor
+# Plone Image Editor
 
-Documentation for Volto Image Editor.
+Documentation for Plone Image Editor.
 An image editor to be used with Plone and Volto.
 
 This project provides a Sphinx-based documentation environment for your Plone project, powered by the [Plone Sphinx Theme](https://github.com/plone/plone-sphinx-theme).
@@ -59,7 +59,7 @@ make help
 ```
 
 
-## Customize the Volto Image Editor documentation
+## Customize the Plone Image Editor documentation
 
 This section provides how-to guidance to customize your documentation.
 

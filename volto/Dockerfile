@@ -34,7 +34,7 @@ EOT
 FROM plone/frontend-prod-config:${VOLTO_VERSION}
 
 LABEL maintainer="Simples Consultoria" \
-      org.label-schema.name="volto-image-editor-volto" \
+      org.label-schema.name="plone-image-editor-volto" \
       org.label-schema.description="Image editor for Plone: Volto frontend image." \
       org.label-schema.vendor="Simples Consultoria"
 

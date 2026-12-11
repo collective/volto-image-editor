@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    "description": "Getting started with Volto Image Editor and collective.imageeditor"
-    "property=og:description": "Getting started with Volto Image Editor and collective.imageeditor"
+    "description": "Getting started with Plone Image Editor and collective.imageeditor"
+    "property=og:description": "Getting started with Plone Image Editor and collective.imageeditor"
     "property=og:title": "Getting started"
-    "keywords": "Plone, Volto Image Editor, tutorial, installation"
+    "keywords": "Plone, Plone Image Editor, tutorial, installation"
 ---
 
 # Getting started

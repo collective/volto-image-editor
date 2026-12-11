@@ -1,6 +1,6 @@
 # collective.imageeditor
 
-Plone backend for [volto-image-editor](https://github.com/collective/volto-image-editor), a layered image editor for Volto.
+Plone backend for [plone-image-editor](https://github.com/collective/plone-image-editor), a layered image editor for Volto and Plone Aurora.
 
 The editor saves two things: the flattened image, in the Image field as before, and the **design**, the canvas and its image, text and shape layers, so the editor can open the image again with its layers.
 This add-on:

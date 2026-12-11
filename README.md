@@ -1,10 +1,10 @@
-# Volto Image Editor (@plone-collective/volto-image-editor)
+# Plone Image Editor
 
 A layered, accessible image editor for Plone: images, text and shapes on a canvas, right in the image fields of your content.
 
 [![npm](https://img.shields.io/npm/v/@plone-collective/volto-image-editor)](https://www.npmjs.com/package/@plone-collective/volto-image-editor)
-[![](https://img.shields.io/badge/-Storybook-ff4785?logo=Storybook&logoColor=white&style=flat-square)](https://collective.github.io/volto-image-editor/)
-[![Code analysis checks](https://github.com/collective/volto-image-editor/actions/workflows/main.yml/badge.svg)](https://github.com/collective/volto-image-editor/actions/workflows/main.yml)
+[![](https://img.shields.io/badge/-Storybook-ff4785?logo=Storybook&logoColor=white&style=flat-square)](https://collective.github.io/plone-image-editor/)
+[![Code analysis checks](https://github.com/collective/plone-image-editor/actions/workflows/main.yml/badge.svg)](https://github.com/collective/plone-image-editor/actions/workflows/main.yml)
 
 ## ✨ Features
 
@@ -162,8 +162,8 @@ The root `Makefile` runs the targets of each folder: `make help` lists them.
 ### 📦 Installation
 
 ```shell
-git clone https://github.com/collective/volto-image-editor.git
-cd volto-image-editor
+git clone https://github.com/collective/plone-image-editor.git
+cd plone-image-editor
 make install                 # the backend add-on in backend/.venv, and the Volto and Aurora apps, with the core's build
 ```
 
@@ -233,11 +233,11 @@ The development of this add-on was supported by:
 
 <div style="text-align:center;">
     <div>
-        <img src="https://raw.githubusercontent.com/collective/volto-image-editor/refs/heads/main/docs/docs/_static/ifpb-icon.svg" height="50px" style="max-height:50px">
+        <img src="https://raw.githubusercontent.com/collective/plone-image-editor/refs/heads/main/docs/docs/_static/ifpb-icon.svg" height="50px" style="max-height:50px">
         <h3>Instituto Federal da Paraíba</h3>
     </div>
     <div>
-        <img src="https://raw.githubusercontent.com/collective/volto-image-editor/refs/heads/main/docs/docs/_static/logo-simples.svg"  height="50px" style="max-height:50px">
+        <img src="https://raw.githubusercontent.com/collective/plone-image-editor/refs/heads/main/docs/docs/_static/logo-simples.svg"  height="50px" style="max-height:50px">
         <h3>Simples Consultoria</h3>
     </div>
 </div>

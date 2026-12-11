@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://collective.github.io/volto-image-editor/design.schema.json",
+  "$id": "https://collective.github.io/plone-image-editor/design.schema.json",
   "title": "Image editor design",
   "description": "A layered design: the canvas and the layers drawn on it, bottom first. Coordinates and sizes are canvas pixels; rotation is in degrees, clockwise, around the layer's center.",
   "type": "object",

@@ -14,10 +14,10 @@
     "name": "Simples Consultoria",
     "url": "https://simplesconsultoria.com.br/"
   },
-  "homepage": "https://github.com/collective/volto-image-editor#readme",
+  "homepage": "https://github.com/collective/plone-image-editor#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/collective/volto-image-editor.git",
+    "url": "git+https://github.com/collective/plone-image-editor.git",
     "directory": "packages/volto-image-editor"
   },
   "funding": {
@@ -25,7 +25,7 @@
     "url": "https://github.com/sponsors/plone"
   },
   "bugs": {
-    "url": "https://github.com/collective/volto-image-editor/issues"
+    "url": "https://github.com/collective/plone-image-editor/issues"
   },
   "publishConfig": {
     "access": "public"

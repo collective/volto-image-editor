@@ -1,4 +1,4 @@
-# Plone Aurora app of volto-image-editor
+# Plone Aurora app of plone-image-editor
 
 This folder is a Plone Aurora app that installs the add-on [`@plone-collective/aurora-image-editor`](../packages/aurora-image-editor) from `../packages/aurora-image-editor`, and the editor it shares with the Volto add-on, [`@plone-collective/image-editor-core`](../packages/image-editor-core), from `../packages/image-editor-core`.
 It's where the add-on is developed and tested.
