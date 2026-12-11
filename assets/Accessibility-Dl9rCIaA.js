@@ -1,0 +1,27 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{n as t}from"./iframe-BOoa_ELv.js";import{i as n,r}from"./react-iHNyx19b.js";import{a as i,o as a}from"./blocks-hYcjyPjR.js";function o(e){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,strong:`strong`,table:`table`,tbody:`tbody`,td:`td`,th:`th`,thead:`thead`,tr:`tr`,ul:`ul`,...n(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(i,{title:`Guides/Accessibility`}),`
+`,(0,c.jsx)(t.h1,{id:`accessibility`,children:`Accessibility`}),`
+`,(0,c.jsxs)(t.p,{children:[`Every story passes the checks of the `,(0,c.jsx)(t.strong,{children:`Accessibility`}),` panel, and the stories' tests fail on any violation: see `,(0,c.jsx)(t.a,{href:`?path=/docs/guides-working-on-this-storybook--docs`,children:`Working on this Storybook`}),`.`]}),`
+`,(0,c.jsx)(t.h2,{id:`the-dialog`,children:`The dialog`}),`
+`,(0,c.jsxs)(t.p,{children:[`The editor is a native modal `,(0,c.jsx)(t.code,{children:`<dialog>`}),`: the browser keeps the focus in it, makes the page behind it inert, and closes it with `,(0,c.jsx)(`kbd`,{children:`Escape`}),`, which cancels the edit.
+The color pickers open in the dialog, in the browser's top layer, so they can be used.
+The editor announces what the keyboard does, such as a layer's new position, in a live region.`]}),`
+`,(0,c.jsx)(t.h2,{id:`the-keyboard`,children:`The keyboard`}),`
+`,(0,c.jsx)(t.p,{children:`On the canvas, with a layer selected:`}),`
+`,(0,c.jsxs)(t.table,{children:[(0,c.jsx)(t.thead,{children:(0,c.jsxs)(t.tr,{children:[(0,c.jsx)(t.th,{children:`Keys`}),(0,c.jsx)(t.th,{children:`What they do`})]})}),(0,c.jsxs)(t.tbody,{children:[(0,c.jsxs)(t.tr,{children:[(0,c.jsx)(t.td,{children:`The arrows`}),(0,c.jsxs)(t.td,{children:[`Move the layer by one pixel, or ten with `,(0,c.jsx)(`kbd`,{children:`Shift`}),`.`]})]}),(0,c.jsxs)(t.tr,{children:[(0,c.jsxs)(t.td,{children:[(0,c.jsx)(`kbd`,{children:`Delete`}),`, `,(0,c.jsx)(`kbd`,{children:`Backspace`})]}),(0,c.jsx)(t.td,{children:`Delete the layer.`})]}),(0,c.jsxs)(t.tr,{children:[(0,c.jsxs)(t.td,{children:[(0,c.jsx)(`kbd`,{children:`Ctrl`}),`+`,(0,c.jsx)(`kbd`,{children:`D`})]}),(0,c.jsx)(t.td,{children:`Duplicate the layer.`})]}),(0,c.jsxs)(t.tr,{children:[(0,c.jsxs)(t.td,{children:[(0,c.jsx)(`kbd`,{children:`Ctrl`}),`+`,(0,c.jsx)(`kbd`,{children:`]`}),`, `,(0,c.jsx)(`kbd`,{children:`Ctrl`}),`+`,(0,c.jsx)(`kbd`,{children:`[`})]}),(0,c.jsx)(t.td,{children:`Bring the layer forward, and send it backward.`})]}),(0,c.jsxs)(t.tr,{children:[(0,c.jsxs)(t.td,{children:[(0,c.jsx)(`kbd`,{children:`Ctrl`}),`+`,(0,c.jsx)(`kbd`,{children:`Z`}),`, `,(0,c.jsx)(`kbd`,{children:`Ctrl`}),`+`,(0,c.jsx)(`kbd`,{children:`Shift`}),`+`,(0,c.jsx)(`kbd`,{children:`Z`})]}),(0,c.jsxs)(t.td,{children:[`Undo, and redo, also `,(0,c.jsx)(`kbd`,{children:`Ctrl`}),`+`,(0,c.jsx)(`kbd`,{children:`Y`}),`: `,(0,c.jsx)(`kbd`,{children:`⌘`}),` instead of `,(0,c.jsx)(`kbd`,{children:`Ctrl`}),` on a Mac.`]})]}),(0,c.jsxs)(t.tr,{children:[(0,c.jsxs)(t.td,{children:[(0,c.jsx)(`kbd`,{children:`+`}),`, `,(0,c.jsx)(`kbd`,{children:`-`}),`, `,(0,c.jsx)(`kbd`,{children:`0`})]}),(0,c.jsx)(t.td,{children:`Zoom in, zoom out, and fit the canvas in the dialog.`})]})]})]}),`
+`,(0,c.jsxs)(t.p,{children:[`In the layers panel, each layer is a button that selects it, with buttons to move it up and down, hide it and lock it: `,(0,c.jsx)(`kbd`,{children:`Alt`}),`+`,(0,c.jsx)(`kbd`,{children:`↑`}),` and `,(0,c.jsx)(`kbd`,{children:`Alt`}),`+`,(0,c.jsx)(`kbd`,{children:`↓`}),` move the selected one.
+The crop frame and the mask brushes have their own keys, which the editor announces when they start.`]}),`
+`,(0,c.jsx)(t.h2,{id:`the-color-pickers`,children:`The color pickers`}),`
+`,(0,c.jsxs)(t.p,{children:[`Each frontend's picker is a button with the colour and its hex code as its name, such as `,(0,c.jsx)(t.strong,{children:`Color: #007eb1`}),`, which opens:`]}),`
+`,(0,c.jsxs)(t.ul,{children:[`
+`,(0,c.jsx)(t.li,{children:`the palette of the site, as buttons, or Quanta's swatches in Aurora;`}),`
+`,(0,c.jsx)(t.li,{children:`an area for the saturation and the brightness, and a slider for the hue, which work with the arrows;`}),`
+`,(0,c.jsx)(t.li,{children:`a field for the hex code.`}),`
+`]}),`
+`,(0,c.jsx)(t.h2,{id:`the-add-ons`,children:`The add-ons`}),`
+`,(0,c.jsxs)(t.ul,{children:[`
+`,(0,c.jsxs)(t.li,{children:[`The `,(0,c.jsx)(t.strong,{children:`Edit image`}),` button below an image field says that it opens a dialog, and shows only for the images the editor opens: PNG, JPEG, WebP and GIF.`]}),`
+`,(0,c.jsxs)(t.li,{children:[`The widget of the layers says how many layers the image keeps, and its `,(0,c.jsx)(t.strong,{children:`Forget the layers`}),` button says what it does.`]}),`
+`]}),`
+`,(0,c.jsx)(t.h2,{id:`known-issue-the-size-of-a-file-in-the-cms-ui`,children:`Known issue: the size of a file in the CMS UI`}),`
+`,(0,c.jsxs)(t.p,{children:[`Plone Aurora's file widget, which the add-on's image widget wraps, shows the size of the file in a grey at 4:1 on its background, below the 4.5:1 that WCAG asks for normal text.
+The stories of the widgets don't check the contrast until the CMS UI changes it: their `,(0,c.jsx)(t.code,{children:`a11y`}),` parameter turns that one rule off for them.`]})]})}function s(e={}){let{wrapper:t}={...n(),...e.components};return t?(0,c.jsx)(t,{...e,children:(0,c.jsx)(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=t(),r(),a()})))()}l();export{s as default};
