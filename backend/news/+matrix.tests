@@ -1,0 +1,1 @@
+Tested the add-on on every Plone and Python version it declares: Plone 6.1 with Python 3.11 to 3.13, and Plone 6.2 with Python 3.11 to 3.14. `make lint` now fails on code that needs fixing or formatting instead of changing it, as CI runs it; `make format` changes it. @Humanaice

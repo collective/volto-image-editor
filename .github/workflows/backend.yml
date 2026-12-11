@@ -16,13 +16,43 @@ defaults:
     working-directory: backend
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: '3.13'
+
+      - name: Install
+        run: make install PYTHON_VERSION=3.13
+
+      - name: Lint
+        run: make lint
+
+      - name: Type check
+        run: make typecheck
+
+      - name: Coverage pragmas
+        run: make check-pragmas
+
   test:
-    name: Lint and test (Python ${{ matrix.python-version }})
+    name: Test (Plone ${{ matrix.plone-version }}, Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # The Plone and Python versions that pyproject.toml declares. Plone 6.1
+      # supports Python up to 3.13.
       matrix:
-        python-version: ['3.11', '3.12', '3.13']
+        plone-version: ['6.1.6', '6.2.3']
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+        exclude:
+          - plone-version: '6.1.6'
+            python-version: '3.14'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,16 +63,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install
-        run: make install PYTHON_VERSION=${{ matrix.python-version }}
-
-      - name: Lint
-        run: make lint
-
-      - name: Type check
-        run: make typecheck
-
-      - name: Coverage pragmas
-        run: make check-pragmas
+        run: make install PYTHON_VERSION=${{ matrix.python-version }} PLONE_VERSION=${{ matrix.plone-version }}
 
       - name: Test
         run: make test-coverage

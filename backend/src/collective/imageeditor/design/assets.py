@@ -328,8 +328,7 @@ def prepare(
             if mask_type not in (None, *MASK_TYPES):
                 raise InvalidAsset(
                     _(
-                        "The alpha mask of layer ${layer} must be a PNG or "
-                        "WebP image.",
+                        "The alpha mask of layer ${layer} must be a PNG or WebP image.",
                         mapping={"layer": layer.get("id", "?")},
                     )
                 )

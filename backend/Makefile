@@ -112,9 +112,10 @@ create-site: $(VENV_FOLDER) instance/etc/zope.ini ## Create a new site from scra
 
 # QA
 .PHONY: lint
-lint: ## Check and fix code base according to Plone standards
+lint: ## Check the code base against Plone standards, without changing it (make format fixes it)
 	@echo "$(GREEN)==> Lint codebase$(RESET)"
-	@uvx ruff@latest check --fix --config $(BACKEND_FOLDER)/pyproject.toml
+	@uvx ruff@latest check --no-fix --config $(BACKEND_FOLDER)/pyproject.toml
+	@uvx ruff@latest format --check --config $(BACKEND_FOLDER)/pyproject.toml
 	@uvx pyroma@latest -d .
 	@uvx check-python-versions@latest .
 	@uvx zpretty@latest --check src
